@@ -613,3 +613,105 @@ a.title-link:hover {
 .animate-fade-in {
   animation: fade-in 0.15s ease-out;
 }
+
+/* ==========================================
+   MULTI-TRACK DAW LAYOUT
+   ========================================== */
+
+/* Main DAW container - 3-column layout with optional Claude panel */
+.daw-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr auto;
+  grid-template-areas:
+    "track1 track2"
+    "track3 track4"
+    "mixer  mixer";
+  gap: 1px;
+  height: 100%;
+  min-height: 0;
+  background: var(--border);
+}
+
+/* With Claude panel visible */
+.daw-container.with-claude {
+  grid-template-columns: 1fr 1fr minmax(300px, 380px);
+  grid-template-areas:
+    "track1 track2 claude"
+    "track3 track4 claude"
+    "mixer  mixer  mixer";
+}
+
+/* Track cell positioning */
+.track-1 { grid-area: track1; }
+.track-2 { grid-area: track2; }
+.track-3 { grid-area: track3; }
+.track-4 { grid-area: track4; }
+.mixer-panel { grid-area: mixer; }
+.claude-panel { grid-area: claude; }
+
+/* Track cells */
+.track-1, .track-2, .track-3, .track-4 {
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+/* Quadrant grid for desktop */
+.quadrant-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas:
+    "track1 track2"
+    "track3 track4";
+  gap: 1px;
+  height: 100%;
+  min-height: 0;
+  background: var(--border);
+}
+
+.quadrant-grid .track-1 { grid-area: track1; }
+.quadrant-grid .track-2 { grid-area: track2; }
+.quadrant-grid .track-3 { grid-area: track3; }
+.quadrant-grid .track-4 { grid-area: track4; }
+
+/* Tablet breakpoint - smaller quadrants */
+@media (max-width: 1024px) {
+  .daw-container.with-claude {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "track1 track2"
+      "track3 track4"
+      "mixer  mixer";
+  }
+
+  .daw-container .claude-panel {
+    display: none;
+  }
+}
+
+/* Mobile breakpoint - stacked/tabbed */
+@media (max-width: 768px) {
+  .daw-container {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+    grid-template-areas:
+      "tracks"
+      "mixer";
+  }
+
+  .quadrant-grid {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* Accent soft color (for hover states) */
+:root {
+  --accent-soft: rgba(255, 0, 89, 0.08);
+  --accent-glow: rgba(255, 0, 89, 0.4);
+  --selection: rgba(255, 34, 85, 0.15);
+  --text-dim: rgba(33, 1, 36, 0.5);
+  --panel-font-size: 14px;
+}

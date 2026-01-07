@@ -2,13 +2,15 @@
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import dynamic from "next/dynamic";
-import StrudelHost from "@/components/StrudelHost";
-import type { StrudelAdapter, StrudelEditorHandle } from "@/components/StrudelHost";
 import FileBrowser from "@/components/FileBrowser";
+import QuadrantGrid from "@/components/daw/QuadrantGrid";
+import MixerPanel from "@/components/mixer/MixerPanel";
+import { useMultiTrackStore, selectMaster, selectHasPlayingTracks } from "@/lib/store/useMultiTrackStore";
+import BeatIndicator from "@/components/clock/BeatIndicator";
 
 const ClaudePanel = dynamic(() => import("@/components/ClaudePanel"), { ssr: false });
 
-// Breakpoint for mobile layout (matches Tailwind's md breakpoint)
+// Breakpoint for mobile layout
 const MOBILE_BREAKPOINT = 768;
 
 interface GenerationMetadata {
@@ -22,10 +24,6 @@ interface GenerationMetadata {
 }
 
 export default function Home() {
-  const [strudelAdapter, setStrudelAdapter] = useState<StrudelAdapter | null>(null);
-  const editorRef = useRef<StrudelEditorHandle | null>(null);
-  const [rightPanelWidth, setRightPanelWidth] = useState<number | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -35,66 +33,25 @@ export default function Home() {
   const [currentFile, setCurrentFile] = useState<GenerationMetadata | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // Store selectors
+  const master = useMultiTrackStore(selectMaster);
+  const hasPlayingTracks = useMultiTrackStore(selectHasPlayingTracks);
+  const setMasterBpm = useMultiTrackStore((s) => s.setMasterBpm);
+  const stopAllTracks = useMultiTrackStore((s) => s.stopAllTracks);
+
   useEffect(() => {
     setMounted(true);
     const checkMobile = () => window.innerWidth < MOBILE_BREAKPOINT;
     setIsMobile(checkMobile());
-    // Default to 35% of viewport width on desktop
-    if (!checkMobile()) {
-      setRightPanelWidth(window.innerWidth * 0.35);
-    }
   }, []);
 
-  // Dynamically adjust right panel width on window resize
   useEffect(() => {
     const handleResize = () => {
-      const mobile = window.innerWidth < MOBILE_BREAKPOINT;
-      setIsMobile(mobile);
-      // Only update panel width if not mobile and not currently dragging
-      if (!mobile && !isDragging) {
-        setRightPanelWidth(window.innerWidth * 0.35);
-      }
+      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
     };
-
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [isDragging]);
-
-  const handleStrudelReady = useCallback((adapter: StrudelAdapter) => {
-    setStrudelAdapter(adapter);
   }, []);
-
-  const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
-  }, []);
-
-  useEffect(() => {
-    if (!isDragging) return;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!containerRef.current) return;
-      const containerRect = containerRef.current.getBoundingClientRect();
-      const newWidth = containerRect.right - e.clientX;
-      // Allow panel to be as wide as possible, with a minimum of 200px for usability
-      const clampedWidth = Math.max(200, newWidth);
-      setRightPanelWidth(clampedWidth);
-    };
-
-    const handleMouseUp = () => {
-      setIsDragging(false);
-      // trigger resize event so editor can recalculate layout after drag ends
-      window.dispatchEvent(new Event("resize"));
-    };
-
-    document.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseup", handleMouseUp);
-
-    return () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
-    };
-  }, [isDragging]);
 
   // Toast helper
   const showToast = useCallback((message: string) => {
@@ -102,23 +59,23 @@ export default function Home() {
     setTimeout(() => setToast(null), 2000);
   }, []);
 
-  // Handle file selection from browser
+  // Handle file selection from browser (legacy support)
   const handleSelectFile = useCallback((code: string, metadata: GenerationMetadata) => {
-    if (strudelAdapter) {
-      strudelAdapter.setCode(code);
-      setCurrentFile(metadata);
-      if (metadata.isLiveEditing) {
-        setCurrentLiveEditingId(metadata.id);
-      }
-      showToast(`Loaded: ${metadata.prompt || metadata.filename}`);
+    // For now, load into track 1
+    const track = useMultiTrackStore.getState().tracks[1];
+    useMultiTrackStore.getState().setTrackCode(1, code);
+    setCurrentFile(metadata);
+    if (metadata.isLiveEditing) {
+      setCurrentLiveEditingId(metadata.id);
     }
-  }, [strudelAdapter, showToast]);
+    showToast(`Loaded into Track 1: ${metadata.prompt || metadata.filename}`);
+  }, [showToast]);
 
   // Handle live editing toggle
   const handleSetLiveEditing = useCallback((id: string | null) => {
     setCurrentLiveEditingId(id);
     if (id) {
-      showToast("Live editing enabled - Claude Code can now modify this file");
+      showToast("Live editing enabled");
     } else {
       showToast("Live editing disabled");
     }
@@ -127,7 +84,7 @@ export default function Home() {
   return (
     <div
       ref={containerRef}
-      className={`flex flex-col h-screen w-screen min-h-0 min-w-0 bg-surface ${isDragging ? "select-none" : ""}`}
+      className="flex flex-col h-screen w-screen min-h-0 min-w-0 bg-surface"
     >
       {/* Toast notification */}
       {toast && (
@@ -152,7 +109,7 @@ export default function Home() {
         currentLiveEditingId={currentLiveEditingId}
       />
 
-      {/* header - simplified for localhost usage */}
+      {/* Header */}
       <header
         className="flex-shrink-0 flex items-center justify-between px-3 md:px-5"
         style={{
@@ -162,7 +119,7 @@ export default function Home() {
           borderBottom: '1px solid var(--border)'
         }}
       >
-        {/* logo */}
+        {/* Logo */}
         <div
           className="flex items-center gap-1.5 md:gap-2 text-base md:text-lg font-semibold tracking-tight"
           style={{ color: 'var(--title)' }}
@@ -176,7 +133,7 @@ export default function Home() {
             style={{ display: 'block' }}
           />
           audial
-          <span className="text-xs font-normal opacity-50 ml-2">localhost</span>
+          <span className="text-xs font-normal opacity-50 ml-1">multi-track</span>
           {currentLiveEditingId && (
             <span
               className="ml-2 px-2 py-0.5 text-xs rounded-full flex items-center gap-1"
@@ -191,7 +148,55 @@ export default function Home() {
           )}
         </div>
 
-        {/* actions */}
+        {/* Master Clock Display */}
+        <div className="flex items-center gap-3">
+          {/* BPM control */}
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => setMasterBpm(master.bpm - 1)}
+              className="w-5 h-5 text-xs rounded hover:opacity-80"
+              style={{ color: "var(--text-alt)", border: "1px solid var(--border)" }}
+            >
+              -
+            </button>
+            <input
+              type="number"
+              value={master.bpm}
+              onChange={(e) => setMasterBpm(parseInt(e.target.value) || 120)}
+              className="w-12 text-center text-xs font-mono bg-transparent border rounded outline-none"
+              style={{ borderColor: "var(--border)", color: "var(--accent)" }}
+              min={20}
+              max={300}
+            />
+            <button
+              onClick={() => setMasterBpm(master.bpm + 1)}
+              className="w-5 h-5 text-xs rounded hover:opacity-80"
+              style={{ color: "var(--text-alt)", border: "1px solid var(--border)" }}
+            >
+              +
+            </button>
+            <span className="text-[10px] ml-1" style={{ color: "var(--text-alt)" }}>BPM</span>
+          </div>
+
+          {/* Beat indicator */}
+          <BeatIndicator currentBeat={master.currentBeat} isPlaying={hasPlayingTracks} />
+
+          {/* Stop all button */}
+          {hasPlayingTracks && (
+            <button
+              onClick={stopAllTracks}
+              className="px-2 py-1 text-xs font-bold rounded"
+              style={{
+                background: "#ef4444",
+                color: "white",
+              }}
+            >
+              STOP ALL
+            </button>
+          )}
+        </div>
+
+        {/* Actions */}
         <div className="flex items-center gap-1 md:gap-2">
           {/* File browser toggle */}
           <button
@@ -214,9 +219,7 @@ export default function Home() {
           >
             <svg className="w-5 h-5 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               {isChatCollapsed ? (
-                <>
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </>
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
               ) : (
                 <>
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -228,39 +231,27 @@ export default function Home() {
         </div>
       </header>
 
-      {/* main content */}
-      <div className={`flex flex-1 min-h-0 min-w-0 ${isMobile ? 'flex-col' : 'flex-row'}`}>
-        {/* editor panel - dominant, no overflow clipping to allow proper wrapping */}
-        <div
-          className={`min-h-0 min-w-0 overflow-visible ${isMobile ? 'flex-1' : 'flex-1'}`}
-          style={isMobile ? { minHeight: '35vh' } : undefined}
-        >
-          {mounted && <StrudelHost ref={editorRef} onReady={handleStrudelReady} />}
+      {/* Main content - DAW layout */}
+      <div className="flex flex-1 min-h-0 min-w-0">
+        {/* DAW area: Quadrant Grid + Mixer */}
+        <div className="flex flex-col flex-1 min-h-0 min-w-0">
+          {/* Quadrant Grid */}
+          <div className="flex-1 min-h-0">
+            {mounted && <QuadrantGrid isMobile={isMobile} />}
+          </div>
+
+          {/* Mixer Panel */}
+          <MixerPanel compact={isMobile} />
         </div>
 
-        {/* divider - minimal (hidden on mobile or when chat is collapsed) */}
-        {!isMobile && !isChatCollapsed && (
+        {/* Claude Panel (sidebar) */}
+        {!isChatCollapsed && !isMobile && (
           <div
-            onMouseDown={handleMouseDown}
-            className={`w-px flex-shrink-0 cursor-col-resize transition-colors divider-hover ${
-              isDragging ? "bg-accent" : "bg-border"
-            }`}
-          />
-        )}
-
-        {/* claude panel - secondary, collapsible */}
-        {!isChatCollapsed && (
-          <div
-            className={`min-h-0 overflow-hidden flex-shrink-0 bg-surface-alt claude-panel-container ${
-              isMobile ? 'w-full' : ''
-            }`}
-            style={isMobile
-              ? { height: '50vh', borderTop: '1px solid var(--border)' }
-              : { width: rightPanelWidth ? `${rightPanelWidth}px` : '35%' }
-            }
+            className="min-h-0 overflow-hidden flex-shrink-0 bg-surface-alt claude-panel-container border-l"
+            style={{ width: '380px', borderColor: 'var(--border)' }}
           >
             <ClaudePanel
-              strudelAdapter={strudelAdapter}
+              strudelAdapter={null}
               isMobile={isMobile}
               showToast={showToast}
               currentFile={currentFile}
@@ -269,6 +260,22 @@ export default function Home() {
           </div>
         )}
       </div>
+
+      {/* Mobile Claude Panel - bottom sheet style */}
+      {!isChatCollapsed && isMobile && (
+        <div
+          className="flex-shrink-0 bg-surface-alt border-t"
+          style={{ height: '40vh', borderColor: 'var(--border)' }}
+        >
+          <ClaudePanel
+            strudelAdapter={null}
+            isMobile={isMobile}
+            showToast={showToast}
+            currentFile={currentFile}
+            currentLiveEditingId={currentLiveEditingId}
+          />
+        </div>
+      )}
     </div>
   );
 }
