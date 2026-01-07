@@ -1,9 +1,19 @@
 "use client";
 
-import { TrackId, TRACK_COLORS } from "@/lib/engine/types";
+import { useState } from "react";
+import { TrackId, ReturnId, TRACK_COLORS } from "@/lib/engine/types";
 import { useMultiTrackStore, selectTrack, selectHasSoloedTracks } from "@/lib/store/useMultiTrackStore";
 import VolumeSlider from "./VolumeSlider";
 import PanKnob from "./PanKnob";
+import SendKnob from "./SendKnob";
+
+// Return track colors (matching ReturnChannel)
+const returnColors: Record<ReturnId, string> = {
+  A: "#F59E0B",
+  B: "#3B82F6",
+  C: "#10B981",
+  D: "#8B5CF6",
+};
 
 interface TrackChannelProps {
   trackId: TrackId;
@@ -11,15 +21,18 @@ interface TrackChannelProps {
 }
 
 export default function TrackChannel({ trackId, compact = false }: TrackChannelProps) {
+  const [showSends, setShowSends] = useState(false);
   const track = useMultiTrackStore(selectTrack(trackId));
   const hasSoloedTracks = useMultiTrackStore(selectHasSoloedTracks);
   const setVolume = useMultiTrackStore((s) => s.setTrackVolume);
   const setPan = useMultiTrackStore((s) => s.setTrackPan);
   const toggleMute = useMultiTrackStore((s) => s.toggleTrackMute);
   const toggleSolo = useMultiTrackStore((s) => s.toggleTrackSolo);
+  const setTrackSend = useMultiTrackStore((s) => s.setTrackSend);
 
   const trackColor = TRACK_COLORS[trackId];
   const isEffectivelyMuted = track.isMuted || (hasSoloedTracks && !track.isSolo);
+  const hasSends = Object.values(track.sendLevels).some((v) => v > 0);
 
   if (compact) {
     // Compact view: just fader and buttons
@@ -62,10 +75,10 @@ export default function TrackChannel({ trackId, compact = false }: TrackChannelP
     );
   }
 
-  // Full view with pan and labels
+  // Full view with pan, sends, and labels
   return (
     <div
-      className="flex flex-col items-center gap-2 p-2 rounded"
+      className="flex flex-col items-center gap-2 p-2 rounded relative"
       style={{
         background: track.isPlaying ? `${trackColor.primary}0d` : "transparent",
         border: `1px solid ${track.isPlaying ? trackColor.primary : "var(--border)"}`,
@@ -91,6 +104,41 @@ export default function TrackChannel({ trackId, compact = false }: TrackChannelP
         color={trackColor.primary}
         size={28}
       />
+
+      {/* Sends toggle button */}
+      <button
+        onClick={() => setShowSends(!showSends)}
+        className="w-full text-[9px] py-0.5 rounded transition-colors"
+        style={{
+          background: showSends || hasSends ? "var(--surface)" : "transparent",
+          color: hasSends ? "var(--accent)" : "var(--text-alt)",
+          border: `1px solid ${hasSends ? "var(--accent)" : "var(--border)"}`,
+        }}
+        title={showSends ? "Hide sends" : "Show sends"}
+      >
+        SENDS {hasSends && "•"}
+      </button>
+
+      {/* Send knobs popup */}
+      {showSends && (
+        <div
+          className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 p-2 rounded border z-20"
+          style={{ background: "var(--surface-alt)", borderColor: "var(--border)" }}
+        >
+          <div className="grid grid-cols-2 gap-2">
+            {(['A', 'B', 'C', 'D'] as ReturnId[]).map((returnId) => (
+              <SendKnob
+                key={returnId}
+                label={returnId}
+                value={track.sendLevels[returnId]}
+                onChange={(v) => setTrackSend(trackId, returnId, v)}
+                color={returnColors[returnId]}
+                size={24}
+              />
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Mute/Solo buttons */}
       <div className="flex gap-1">

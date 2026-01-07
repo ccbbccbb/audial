@@ -11,6 +11,10 @@ import {
   createDefaultDAWState,
   createDefaultTrackState,
 } from '../engine/types';
+import {
+  EffectInstance,
+  createEffectInstance,
+} from '../effects/EffectDefinitions';
 
 // Actions interface
 interface DAWActions {
@@ -39,6 +43,14 @@ interface DAWActions {
   setReturnLock: (id: ReturnId, locked: boolean) => void;
   toggleReturnLock: (id: ReturnId) => void;
   setReturnName: (id: ReturnId, name: string) => void;
+
+  // Return effect actions
+  setReturnEffects: (id: ReturnId, effects: EffectInstance[]) => void;
+  addReturnEffect: (id: ReturnId, effectId: string) => void;
+  removeReturnEffect: (id: ReturnId, instanceId: string) => void;
+  updateReturnEffect: (id: ReturnId, instanceId: string, paramId: string, value: number) => void;
+  toggleReturnEffectBypass: (id: ReturnId, instanceId: string) => void;
+  reorderReturnEffects: (id: ReturnId, fromIndex: number, toIndex: number) => void;
 
   // Master actions
   setMasterBpm: (bpm: number) => void;
@@ -227,6 +239,76 @@ export const useMultiTrackStore = create<DAWStore>()(
           [id]: { ...state.returns[id], name },
         },
       })),
+
+      // Return effect actions
+      setReturnEffects: (id, effects) => set((state) => ({
+        returns: {
+          ...state.returns,
+          [id]: { ...state.returns[id], effects },
+        },
+      })),
+
+      addReturnEffect: (id, effectId) => set((state) => {
+        const instance = createEffectInstance(effectId);
+        if (!instance) return state;
+        return {
+          returns: {
+            ...state.returns,
+            [id]: {
+              ...state.returns[id],
+              effects: [...state.returns[id].effects, instance],
+            },
+          },
+        };
+      }),
+
+      removeReturnEffect: (id, instanceId) => set((state) => ({
+        returns: {
+          ...state.returns,
+          [id]: {
+            ...state.returns[id],
+            effects: state.returns[id].effects.filter((e) => e.id !== instanceId),
+          },
+        },
+      })),
+
+      updateReturnEffect: (id, instanceId, paramId, value) => set((state) => ({
+        returns: {
+          ...state.returns,
+          [id]: {
+            ...state.returns[id],
+            effects: state.returns[id].effects.map((e) =>
+              e.id === instanceId
+                ? { ...e, values: { ...e.values, [paramId]: value } }
+                : e
+            ),
+          },
+        },
+      })),
+
+      toggleReturnEffectBypass: (id, instanceId) => set((state) => ({
+        returns: {
+          ...state.returns,
+          [id]: {
+            ...state.returns[id],
+            effects: state.returns[id].effects.map((e) =>
+              e.id === instanceId ? { ...e, bypassed: !e.bypassed } : e
+            ),
+          },
+        },
+      })),
+
+      reorderReturnEffects: (id, fromIndex, toIndex) => set((state) => {
+        const effects = [...state.returns[id].effects];
+        const [moved] = effects.splice(fromIndex, 1);
+        effects.splice(toIndex, 0, moved);
+        return {
+          returns: {
+            ...state.returns,
+            [id]: { ...state.returns[id], effects },
+          },
+        };
+      }),
 
       // Master actions
       setMasterBpm: (bpm) => set((state) => ({

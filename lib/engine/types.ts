@@ -1,5 +1,7 @@
 // Core type definitions for multi-track DAW engine
 
+import { EffectInstance } from '@/lib/effects/EffectDefinitions';
+
 export type TrackId = 1 | 2 | 3 | 4;
 export type ReturnId = 'A' | 'B' | 'C' | 'D';
 export type TempoRatio = 0.5 | 1 | 2;
@@ -38,6 +40,7 @@ export interface ReturnTrackState {
   volume: number;         // 0-1
   effectType: 'reverb' | 'delay' | 'filter' | 'custom' | 'none';
   effectParams: Record<string, number>;
+  effects: EffectInstance[];  // Effect chain for this return
 }
 
 // Master clock state
@@ -145,6 +148,7 @@ export function createDefaultReturnState(id: ReturnId): ReturnTrackState {
     volume: 0.8,
     effectType: config.effectType || 'none',
     effectParams: config.effectParams || {},
+    effects: [],  // Initially empty, effects added via UI
   };
 }
 
