@@ -1120,4 +1120,151 @@ audial/
 
 ---
 
+## Dependencies by Phase
+
+### Phase 1: No New Dependencies
+The multi-track system builds on existing Strudel packages. Key insight: Strudel's `superdough` engine and `@strudel/webaudio` already handle everything needed.
+
+**What we use:**
+- Multiple Strudel REPL instances sharing one `AudioContext`
+- `@strudel/core` pattern evaluation
+- `@strudel/draw` for per-track pianoroll
+- Web Audio API `GainNode` for track volumes (accessible via `getAudioContext()`)
+- React state for mixer UI
+
+### Phase 2: One Optional Dependency
+```bash
+bun add @dnd-kit/core @dnd-kit/sortable  # For effect chain reordering
+```
+
+**What we use:**
+- Strudel's `.orbit()` for routing (already exists)
+- Strudel's built-in effects (`.room()`, `.delay()`, `.lpf()`, etc.)
+- @dnd-kit for drag-to-reorder UI
+
+### Phase 3: One New Dependency
+```bash
+bun add wavesurfer.js  # For sample waveform display
+```
+
+**What we use:**
+- Strudel's `samples({})` for loading audio
+- Strudel's `.chop()`, `.slice()`, `.speed()` for manipulation
+- wavesurfer.js for visual waveform + region selection
+
+### Phase 4: No New Dependencies
+Preset library is JSON files + React UI. No special libraries needed.
+
+### Phase 5: One New Dependency
+```bash
+bun add midi-writer-js  # For MIDI file export
+```
+
+**What we use:**
+- Strudel's `pattern.queryArc()` for event extraction
+- Strudel's `renderPatternAudio()` for WAV export (already exists)
+- midi-writer-js for .mid file generation
+
+---
+
+## Optional Experiments (Future Branches)
+
+These libraries represent alternative architectures or specialized features that may be worth exploring in isolated branches, but are **not recommended for the main roadmap** due to complexity or overlap with Strudel.
+
+### 1. waveform-playlist (Full DAW Replacement)
+```bash
+bun add waveform-playlist
+```
+**What it does:** Multi-track audio editor with timeline, drag clips, trim, effects via Tone.js.
+
+**Why optional:**
+- Conflicts with Strudel's live-coding paradigm
+- Would replace StrudelHost entirely, not augment it
+- Different mental model (timeline vs. pattern loops)
+- Massive architectural change
+
+**Experiment branch:** `experiment/waveform-daw`
+
+### 2. strudel-flow (Node-Based Visual UI)
+```bash
+# No npm package - clone from GitHub
+git clone https://github.com/xyflow/strudel-flow
+```
+**What it does:** Visual node-based pattern builder using React Flow.
+
+**Why optional:**
+- Different paradigm than code editor
+- May confuse Claude Code integration (visual vs. text)
+- Interesting for non-coders but diverges from project goals
+
+**Experiment branch:** `experiment/node-ui`
+
+### 3. Tone.js (Parallel Audio Engine)
+```bash
+bun add tone
+```
+**What it does:** Full Web Audio framework with synths, effects, transport.
+
+**Why optional:**
+- Strudel's `superdough` already does this
+- Two audio engines = scheduling conflicts, complexity
+- Only useful if we abandon Strudel entirely
+
+**Experiment branch:** `experiment/tonejs-engine`
+
+### 4. Custom Synthesis (Web Audio Direct)
+No dependencies - pure Web Audio API.
+
+**What it does:** Build custom oscillators, filters, effects from scratch.
+
+**Why optional:**
+- Strudel already wraps Web Audio comprehensively
+- Significant effort for marginal gain
+- Only useful for effects Strudel doesn't support
+
+**Experiment branch:** `experiment/custom-synth`
+
+### 5. MIDI Hardware Integration
+```bash
+bun add webmidi
+```
+**What it does:** MIDI input/output for hardware controllers.
+
+**Why optional:**
+- Strudel has basic MIDI support via OSC
+- Full MIDI would need keyboard/pad mapping UI
+- Specialized use case
+
+**Experiment branch:** `experiment/midi-hardware`
+
+---
+
+## Current Dependencies (Minimal)
+
+```json
+{
+  "dependencies": {
+    "@strudel/codemirror": "^1.2.5",
+    "@strudel/core": "^1.2.5",
+    "@strudel/draw": "^1.2.5",
+    "@strudel/mini": "^1.2.5",
+    "@strudel/sampler": "^0.2.3",
+    "@strudel/soundfonts": "^1.2.5",
+    "@strudel/tonal": "^1.2.5",
+    "@strudel/transpiler": "^1.2.5",
+    "@strudel/webaudio": "^1.2.5",
+    "next": "^14.2.35",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}
+```
+
+**Total new dependencies for full roadmap: 3**
+- `@dnd-kit/core` + `@dnd-kit/sortable` (Phase 2)
+- `wavesurfer.js` (Phase 3)
+- `midi-writer-js` (Phase 5)
+
+---
+
 *This document is a living specification. Implementation details may evolve as we build on Strudel's capabilities.*
