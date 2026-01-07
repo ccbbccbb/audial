@@ -1,20 +1,20 @@
-"use client";
+'use client';
 
 interface BeatIndicatorProps {
-  currentBeat: number;  // 0-3
+  currentBeat: number; // 0-3
   isPlaying: boolean;
   color?: string;
-  size?: "sm" | "md";
+  size?: 'sm' | 'md';
 }
 
 export default function BeatIndicator({
   currentBeat,
   isPlaying,
-  color = "var(--accent)",
-  size = "md",
+  color = 'var(--accent)',
+  size = 'md',
 }: BeatIndicatorProps) {
-  const dotSize = size === "sm" ? "w-1.5 h-1.5" : "w-2 h-2";
-  const gap = size === "sm" ? "gap-1" : "gap-1.5";
+  const dotSize = size === 'sm' ? 'w-1.5 h-1.5' : 'w-2 h-2';
+  const gap = size === 'sm' ? 'gap-1' : 'gap-1.5';
 
   return (
     <div className={`flex items-center ${gap}`}>
@@ -26,7 +26,7 @@ export default function BeatIndicator({
             className={`${dotSize} rounded-full transition-all duration-75`}
             style={{
               background: isActive ? color : `${color}33`,
-              transform: isActive ? "scale(1.2)" : "scale(1)",
+              transform: isActive ? 'scale(1.2)' : 'scale(1)',
             }}
           />
         );

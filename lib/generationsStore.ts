@@ -64,16 +64,16 @@ export function saveGenerationsToStorage(index: GenerationsIndex): void {
 
 // Get the currently live-editing file (if any)
 export function getLiveEditingFile(index: GenerationsIndex): GenerationMetadata | null {
-  return index.files.find(f => f.isLiveEditing) || null;
+  return index.files.find((f) => f.isLiveEditing) || null;
 }
 
 // Set a file as live-editing (and unset others)
 export function setLiveEditingFile(index: GenerationsIndex, id: string | null): GenerationsIndex {
   return {
     ...index,
-    files: index.files.map(f => ({
+    files: index.files.map((f) => ({
       ...f,
-      isLiveEditing: f.id === id
-    }))
+      isLiveEditing: f.id === id,
+    })),
   };
 }

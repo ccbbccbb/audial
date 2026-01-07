@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { promises as fs } from 'fs';
-import path from 'path';
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
+import { type NextRequest, NextResponse } from 'next/server';
 
 const SAMPLES_DIR = path.join(process.cwd(), 'public', 'samples');
 const METADATA_FILE = path.join(SAMPLES_DIR, 'metadata.json');
@@ -55,10 +55,7 @@ export async function GET() {
     return NextResponse.json(data);
   } catch (error) {
     console.error('Failed to load samples:', error);
-    return NextResponse.json(
-      { error: 'Failed to load samples' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to load samples' }, { status: 500 });
   }
 }
 
@@ -67,14 +64,11 @@ export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
     const file = formData.get('file') as File;
-    const name = formData.get('name') as string || file.name.replace(/\.[^.]+$/, '');
-    const tags = (formData.get('tags') as string || '').split(',').filter(Boolean);
+    const name = (formData.get('name') as string) || file.name.replace(/\.[^.]+$/, '');
+    const tags = ((formData.get('tags') as string) || '').split(',').filter(Boolean);
 
     if (!file) {
-      return NextResponse.json(
-        { error: 'No file provided' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'No file provided' }, { status: 400 });
     }
 
     await ensureSamplesDir();
@@ -114,10 +108,7 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error('Failed to upload sample:', error);
-    return NextResponse.json(
-      { error: 'Failed to upload sample' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to upload sample' }, { status: 500 });
   }
 }
 
@@ -128,20 +119,14 @@ export async function DELETE(request: NextRequest) {
     const id = searchParams.get('id');
 
     if (!id) {
-      return NextResponse.json(
-        { error: 'No sample ID provided' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'No sample ID provided' }, { status: 400 });
     }
 
     const data = await loadMetadata();
     const sampleIndex = data.samples.findIndex((s) => s.id === id);
 
     if (sampleIndex === -1) {
-      return NextResponse.json(
-        { error: 'Sample not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: 'Sample not found' }, { status: 404 });
     }
 
     const sample = data.samples[sampleIndex];
@@ -161,10 +146,7 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Failed to delete sample:', error);
-    return NextResponse.json(
-      { error: 'Failed to delete sample' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to delete sample' }, { status: 500 });
   }
 }
 
@@ -175,20 +157,14 @@ export async function PATCH(request: NextRequest) {
     const { id, name, tags } = body;
 
     if (!id) {
-      return NextResponse.json(
-        { error: 'No sample ID provided' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'No sample ID provided' }, { status: 400 });
     }
 
     const data = await loadMetadata();
     const sample = data.samples.find((s) => s.id === id);
 
     if (!sample) {
-      return NextResponse.json(
-        { error: 'Sample not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: 'Sample not found' }, { status: 404 });
     }
 
     // Update fields
@@ -203,9 +179,6 @@ export async function PATCH(request: NextRequest) {
     });
   } catch (error) {
     console.error('Failed to update sample:', error);
-    return NextResponse.json(
-      { error: 'Failed to update sample' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to update sample' }, { status: 500 });
   }
 }

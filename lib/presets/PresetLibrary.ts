@@ -2,7 +2,7 @@
  * Preset Library - Manages and provides access to presets
  */
 
-import { Preset, createPreset, PresetCategory } from './PresetSchema';
+import { createPreset, type Preset, type PresetCategory } from './PresetSchema';
 
 // Built-in Synth Presets
 const synthPresets: Preset[] = [
@@ -29,7 +29,14 @@ const synthPresets: Preset[] = [
       { id: 'rel', name: 'Release', type: 'number', default: 0.3, min: 0.01, max: 2, step: 0.01 },
       { id: 'gain', name: 'Gain', type: 'number', default: 0.6, min: 0, max: 1, step: 0.05 },
     ],
-    defaultValues: { pattern: 'c3 eb3 g3 bb3', cutoff: 2000, res: 5, atk: 0.01, rel: 0.3, gain: 0.6 },
+    defaultValues: {
+      pattern: 'c3 eb3 g3 bb3',
+      cutoff: 2000,
+      res: 5,
+      atk: 0.01,
+      rel: 0.3,
+      gain: 0.6,
+    },
   }),
   createPreset({
     name: 'Square Lead',
@@ -99,7 +106,13 @@ const bassPresets: Preset[] = [
       { id: 'res', name: 'Resonance', type: 'number', default: 20, min: 0, max: 40 },
       { id: 'gain', name: 'Gain', type: 'number', default: 0.6, min: 0, max: 1, step: 0.05 },
     ],
-    defaultValues: { pattern: 'c2 c2 eb2 f2', cutoff_min: 200, cutoff_max: 2000, res: 20, gain: 0.6 },
+    defaultValues: {
+      pattern: 'c2 c2 eb2 f2',
+      cutoff_min: 200,
+      cutoff_max: 2000,
+      res: 20,
+      gain: 0.6,
+    },
   }),
 ];
 
@@ -127,7 +140,13 @@ const padPresets: Preset[] = [
       { id: 'rel', name: 'Release', type: 'number', default: 1, min: 0.1, max: 4 },
       { id: 'gain', name: 'Gain', type: 'number', default: 0.4, min: 0, max: 1, step: 0.05 },
     ],
-    defaultValues: { pattern: '<c3 eb3 g3> <bb2 d3 f3>', cutoff: 1500, atk: 0.5, rel: 1, gain: 0.4 },
+    defaultValues: {
+      pattern: '<c3 eb3 g3> <bb2 d3 f3>',
+      cutoff: 1500,
+      atk: 0.5,
+      rel: 1,
+      gain: 0.4,
+    },
   }),
 ];
 
@@ -149,12 +168,30 @@ const arpPresets: Preset[] = [
   .gain($GAIN)`,
     params: [
       { id: 'pattern', name: 'Chord', type: 'string', default: '<c3 e3 g3 b3>' },
-      { id: 'arp_mode', name: 'Arp Mode', type: 'select', default: 'up', options: ['up', 'down', 'updown', 'random'] },
-      { id: 'sound', name: 'Sound', type: 'select', default: 'sawtooth', options: ['sawtooth', 'square', 'triangle', 'sine'] },
+      {
+        id: 'arp_mode',
+        name: 'Arp Mode',
+        type: 'select',
+        default: 'up',
+        options: ['up', 'down', 'updown', 'random'],
+      },
+      {
+        id: 'sound',
+        name: 'Sound',
+        type: 'select',
+        default: 'sawtooth',
+        options: ['sawtooth', 'square', 'triangle', 'sine'],
+      },
       { id: 'cutoff', name: 'Cutoff', type: 'number', default: 2500, min: 500, max: 8000 },
       { id: 'gain', name: 'Gain', type: 'number', default: 0.5, min: 0, max: 1, step: 0.05 },
     ],
-    defaultValues: { pattern: '<c3 e3 g3 b3>', arp_mode: 'up', sound: 'sawtooth', cutoff: 2500, gain: 0.5 },
+    defaultValues: {
+      pattern: '<c3 e3 g3 b3>',
+      arp_mode: 'up',
+      sound: 'sawtooth',
+      cutoff: 2500,
+      gain: 0.5,
+    },
   }),
   createPreset({
     name: 'Plucky Arp',
@@ -198,7 +235,12 @@ const drumPresets: Preset[] = [
       { id: 'hihat', name: 'HiHat', type: 'string', default: 'x x x x x x x x' },
       { id: 'gain', name: 'Gain', type: 'number', default: 0.7, min: 0, max: 1, step: 0.05 },
     ],
-    defaultValues: { kick: 'x ~ ~ ~ x ~ ~ ~', snare: '~ ~ x ~ ~ ~ x ~', hihat: 'x x x x x x x x', gain: 0.7 },
+    defaultValues: {
+      kick: 'x ~ ~ ~ x ~ ~ ~',
+      snare: '~ ~ x ~ ~ ~ x ~',
+      hihat: 'x x x x x x x x',
+      gain: 0.7,
+    },
   }),
   createPreset({
     name: 'Breakbeat',
@@ -219,7 +261,13 @@ const drumPresets: Preset[] = [
       { id: 'perc', name: 'Perc', type: 'string', default: '~ ~ ~ x ~ ~ ~ ~' },
       { id: 'gain', name: 'Gain', type: 'number', default: 0.7, min: 0, max: 1, step: 0.05 },
     ],
-    defaultValues: { kick: 'x ~ x ~ ~ x ~ ~', snare: '~ ~ x ~ ~ ~ x x', hihat: 'x x x x x x [x x] x', perc: '~ ~ ~ x ~ ~ ~ ~', gain: 0.7 },
+    defaultValues: {
+      kick: 'x ~ x ~ ~ x ~ ~',
+      snare: '~ ~ x ~ ~ ~ x x',
+      hihat: 'x x x x x x [x x] x',
+      perc: '~ ~ ~ x ~ ~ ~ ~',
+      gain: 0.7,
+    },
   }),
 ];
 
@@ -237,7 +285,14 @@ const fxPresets: Preset[] = [
   .gain($GAIN)`,
     params: [
       { id: 'cutoff_min', name: 'Cutoff Min', type: 'number', default: 200, min: 100, max: 2000 },
-      { id: 'cutoff_max', name: 'Cutoff Max', type: 'number', default: 8000, min: 2000, max: 15000 },
+      {
+        id: 'cutoff_max',
+        name: 'Cutoff Max',
+        type: 'number',
+        default: 8000,
+        min: 2000,
+        max: 15000,
+      },
       { id: 'speed', name: 'Speed', type: 'number', default: 8, min: 1, max: 32 },
       { id: 'res', name: 'Resonance', type: 'number', default: 10, min: 0, max: 30 },
       { id: 'gain', name: 'Gain', type: 'number', default: 0.3, min: 0, max: 1, step: 0.05 },

@@ -3,7 +3,7 @@
  * Dataset has been removed - returns null.
  */
 
-import { StylePriors } from "./schema";
+import type { StylePriors } from './schema';
 
 export function loadStylePriors(): StylePriors | null {
   // Dataset has been removed - return null gracefully
@@ -13,4 +13,3 @@ export function loadStylePriors(): StylePriors | null {
 export function getStylePriors(): StylePriors | null {
   return null;
 }
-

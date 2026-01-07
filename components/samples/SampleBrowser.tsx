@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import { useState, useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from 'react';
 import {
-  SampleMetadata,
-  LoadedSample,
+  type LoadedSample,
   loadSample,
   loadSampleFromFile,
   playSamplePreview,
+  type SampleMetadata,
   stopSamplePreview,
-} from "@/lib/samples/SampleManager";
+} from '@/lib/samples/SampleManager';
 
 interface SampleBrowserProps {
   onSelectSample: (sample: LoadedSample) => void;
@@ -17,38 +17,39 @@ interface SampleBrowserProps {
 
 // Built-in Strudel sample categories
 const BUILTIN_CATEGORIES = [
-  { name: "Drums", samples: ["bd", "sd", "hh", "cp", "tom", "rim", "cb"] },
-  { name: "Perc", samples: ["perc", "shaker", "conga", "tabla"] },
-  { name: "Bass", samples: ["bass", "bass3", "jungbass"] },
-  { name: "Synth", samples: ["supersquare", "supersaw", "sawtooth", "triangle", "sine", "square"] },
-  { name: "Pads", samples: ["pad", "string"] },
-  { name: "FX", samples: ["noise", "metal", "industrial"] },
+  { name: 'Drums', samples: ['bd', 'sd', 'hh', 'cp', 'tom', 'rim', 'cb'] },
+  { name: 'Perc', samples: ['perc', 'shaker', 'conga', 'tabla'] },
+  { name: 'Bass', samples: ['bass', 'bass3', 'jungbass'] },
+  { name: 'Synth', samples: ['supersquare', 'supersaw', 'sawtooth', 'triangle', 'sine', 'square'] },
+  { name: 'Pads', samples: ['pad', 'string'] },
+  { name: 'FX', samples: ['noise', 'metal', 'industrial'] },
 ];
 
 export default function SampleBrowser({ onSelectSample, onClose }: SampleBrowserProps) {
-  const [activeTab, setActiveTab] = useState<"builtin" | "local" | "upload">("builtin");
+  const [activeTab, setActiveTab] = useState<'builtin' | 'local' | 'upload'>('builtin');
   const [localSamples, setLocalSamples] = useState<SampleMetadata[]>([]);
   const [selectedCategory, setSelectedCategory] = useState(BUILTIN_CATEGORIES[0].name);
   const [previewSource, setPreviewSource] = useState<AudioBufferSourceNode | null>(null);
   const [loading, setLoading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
 
-  // Load local samples on mount
-  useEffect(() => {
-    fetchLocalSamples();
-  }, []);
-
-  const fetchLocalSamples = async () => {
+  // Fetch local samples function
+  const fetchLocalSamples = useCallback(async () => {
     try {
-      const response = await fetch("/api/samples");
+      const response = await fetch('/api/samples');
       if (response.ok) {
         const data = await response.json();
         setLocalSamples(data.samples || []);
       }
     } catch (error) {
-      console.error("Failed to fetch local samples:", error);
+      console.error('Failed to fetch local samples:', error);
     }
-  };
+  }, []);
+
+  // Load local samples on mount
+  useEffect(() => {
+    fetchLocalSamples();
+  }, [fetchLocalSamples]);
 
   // Handle file upload
   const handleFileUpload = useCallback(
@@ -56,7 +57,7 @@ export default function SampleBrowser({ onSelectSample, onClose }: SampleBrowser
       setLoading(true);
       try {
         for (const file of Array.from(files)) {
-          if (!file.type.startsWith("audio/")) {
+          if (!file.type.startsWith('audio/')) {
             console.warn(`Skipping non-audio file: ${file.name}`);
             continue;
           }
@@ -65,7 +66,7 @@ export default function SampleBrowser({ onSelectSample, onClose }: SampleBrowser
           onSelectSample(sample);
         }
       } catch (error) {
-        console.error("Failed to load sample:", error);
+        console.error('Failed to load sample:', error);
       } finally {
         setLoading(false);
       }
@@ -111,7 +112,7 @@ export default function SampleBrowser({ onSelectSample, onClose }: SampleBrowser
           channels: 2,
           size: 0,
           createdAt: Date.now(),
-          tags: ["builtin"],
+          tags: ['builtin'],
         },
         audioBuffer: null as unknown as AudioBuffer, // Not needed for Strudel builtins
         peaks: [],
@@ -129,7 +130,7 @@ export default function SampleBrowser({ onSelectSample, onClose }: SampleBrowser
         const sample = await loadSample(metadata.path, metadata);
         onSelectSample(sample);
       } catch (error) {
-        console.error("Failed to load sample:", error);
+        console.error('Failed to load sample:', error);
       } finally {
         setLoading(false);
       }
@@ -138,14 +139,14 @@ export default function SampleBrowser({ onSelectSample, onClose }: SampleBrowser
   );
 
   // Preview sample on hover
-  const handlePreview = useCallback(
+  const _handlePreview = useCallback(
     async (sample: LoadedSample | SampleMetadata) => {
       if (previewSource) {
         stopSamplePreview(previewSource);
         setPreviewSource(null);
       }
 
-      if ("audioBuffer" in sample && sample.audioBuffer) {
+      if ('audioBuffer' in sample && sample.audioBuffer) {
         const source = await playSamplePreview(sample);
         setPreviewSource(source);
       }
@@ -154,7 +155,7 @@ export default function SampleBrowser({ onSelectSample, onClose }: SampleBrowser
   );
 
   // Stop preview
-  const handleStopPreview = useCallback(() => {
+  const _handleStopPreview = useCallback(() => {
     if (previewSource) {
       stopSamplePreview(previewSource);
       setPreviewSource(null);
@@ -164,23 +165,29 @@ export default function SampleBrowser({ onSelectSample, onClose }: SampleBrowser
   return (
     <div
       className="flex flex-col h-full overflow-hidden rounded border"
-      style={{ background: "var(--surface-alt)", borderColor: "var(--border)" }}
+      style={{ background: 'var(--surface-alt)', borderColor: 'var(--border)' }}
     >
       {/* Header */}
       <div
         className="flex items-center justify-between px-3 py-2 border-b"
-        style={{ borderColor: "var(--border)" }}
+        style={{ borderColor: 'var(--border)' }}
       >
-        <span className="text-sm font-medium" style={{ color: "var(--text)" }}>
+        <span className="text-sm font-medium" style={{ color: 'var(--text)' }}>
           Sample Browser
         </span>
         {onClose && (
           <button
             onClick={onClose}
             className="p-1 rounded hover:bg-white/10"
-            style={{ color: "var(--text-alt)" }}
+            style={{ color: 'var(--text-alt)' }}
           >
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg
+              className="w-4 h-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
               <path d="M18 6L6 18M6 6l12 12" />
             </svg>
           </button>
@@ -188,21 +195,21 @@ export default function SampleBrowser({ onSelectSample, onClose }: SampleBrowser
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b" style={{ borderColor: "var(--border)" }}>
+      <div className="flex border-b" style={{ borderColor: 'var(--border)' }}>
         {[
-          { id: "builtin", label: "Built-in" },
-          { id: "local", label: "Local" },
-          { id: "upload", label: "Upload" },
+          { id: 'builtin', label: 'Built-in' },
+          { id: 'local', label: 'Local' },
+          { id: 'upload', label: 'Upload' },
         ].map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id as typeof activeTab)}
             className={`flex-1 px-3 py-1.5 text-xs font-medium transition-colors ${
-              activeTab === tab.id ? "border-b-2" : ""
+              activeTab === tab.id ? 'border-b-2' : ''
             }`}
             style={{
-              borderColor: activeTab === tab.id ? "var(--accent)" : "transparent",
-              color: activeTab === tab.id ? "var(--accent)" : "var(--text-alt)",
+              borderColor: activeTab === tab.id ? 'var(--accent)' : 'transparent',
+              color: activeTab === tab.id ? 'var(--accent)' : 'var(--text-alt)',
             }}
           >
             {tab.label}
@@ -213,7 +220,7 @@ export default function SampleBrowser({ onSelectSample, onClose }: SampleBrowser
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-2">
         {/* Built-in samples */}
-        {activeTab === "builtin" && (
+        {activeTab === 'builtin' && (
           <div className="space-y-2">
             {/* Category selector */}
             <div className="flex flex-wrap gap-1">
@@ -222,11 +229,11 @@ export default function SampleBrowser({ onSelectSample, onClose }: SampleBrowser
                   key={cat.name}
                   onClick={() => setSelectedCategory(cat.name)}
                   className={`px-2 py-0.5 text-[10px] rounded ${
-                    selectedCategory === cat.name ? "font-bold" : ""
+                    selectedCategory === cat.name ? 'font-bold' : ''
                   }`}
                   style={{
-                    background: selectedCategory === cat.name ? "var(--accent)" : "var(--surface)",
-                    color: selectedCategory === cat.name ? "white" : "var(--text-alt)",
+                    background: selectedCategory === cat.name ? 'var(--accent)' : 'var(--surface)',
+                    color: selectedCategory === cat.name ? 'white' : 'var(--text-alt)',
                   }}
                 >
                   {cat.name}
@@ -242,7 +249,7 @@ export default function SampleBrowser({ onSelectSample, onClose }: SampleBrowser
                     key={sample}
                     onClick={() => handleBuiltinSelect(sample)}
                     className="px-2 py-1.5 text-xs rounded border text-left hover:border-current transition-colors"
-                    style={{ borderColor: "var(--border)", color: "var(--text)" }}
+                    style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
                   >
                     {sample}
                   </button>
@@ -253,10 +260,10 @@ export default function SampleBrowser({ onSelectSample, onClose }: SampleBrowser
         )}
 
         {/* Local samples */}
-        {activeTab === "local" && (
+        {activeTab === 'local' && (
           <div className="space-y-1">
             {localSamples.length === 0 ? (
-              <div className="text-center py-8 text-xs" style={{ color: "var(--text-alt)" }}>
+              <div className="text-center py-8 text-xs" style={{ color: 'var(--text-alt)' }}>
                 No local samples found.
                 <br />
                 Upload samples in the Upload tab.
@@ -267,12 +274,12 @@ export default function SampleBrowser({ onSelectSample, onClose }: SampleBrowser
                   key={sample.id}
                   onClick={() => handleLocalSelect(sample)}
                   className="w-full px-2 py-1.5 rounded border text-left hover:border-current transition-colors"
-                  style={{ borderColor: "var(--border)" }}
+                  style={{ borderColor: 'var(--border)' }}
                 >
-                  <div className="text-xs font-medium" style={{ color: "var(--text)" }}>
+                  <div className="text-xs font-medium" style={{ color: 'var(--text)' }}>
                     {sample.name}
                   </div>
-                  <div className="text-[10px]" style={{ color: "var(--text-alt)" }}>
+                  <div className="text-[10px]" style={{ color: 'var(--text-alt)' }}>
                     {sample.duration.toFixed(2)}s • {(sample.size / 1024).toFixed(0)}KB
                   </div>
                 </button>
@@ -282,12 +289,12 @@ export default function SampleBrowser({ onSelectSample, onClose }: SampleBrowser
         )}
 
         {/* Upload */}
-        {activeTab === "upload" && (
+        {activeTab === 'upload' && (
           <div
             className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
-              dragOver ? "border-current bg-white/5" : ""
+              dragOver ? 'border-current bg-white/5' : ''
             }`}
-            style={{ borderColor: dragOver ? "var(--accent)" : "var(--border)" }}
+            style={{ borderColor: dragOver ? 'var(--accent)' : 'var(--border)' }}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
@@ -300,12 +307,9 @@ export default function SampleBrowser({ onSelectSample, onClose }: SampleBrowser
               className="hidden"
               id="sample-upload"
             />
-            <label
-              htmlFor="sample-upload"
-              className="cursor-pointer"
-            >
+            <label htmlFor="sample-upload" className="cursor-pointer">
               {loading ? (
-                <span className="text-xs" style={{ color: "var(--text-alt)" }}>
+                <span className="text-xs" style={{ color: 'var(--text-alt)' }}>
                   Loading...
                 </span>
               ) : (
@@ -316,16 +320,16 @@ export default function SampleBrowser({ onSelectSample, onClose }: SampleBrowser
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2"
-                    style={{ color: "var(--text-alt)" }}
+                    style={{ color: 'var(--text-alt)' }}
                   >
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                     <polyline points="17,8 12,3 7,8" />
                     <line x1="12" y1="3" x2="12" y2="15" />
                   </svg>
-                  <div className="text-xs" style={{ color: "var(--text)" }}>
+                  <div className="text-xs" style={{ color: 'var(--text)' }}>
                     Drop audio files here
                   </div>
-                  <div className="text-[10px] mt-1" style={{ color: "var(--text-alt)" }}>
+                  <div className="text-[10px] mt-1" style={{ color: 'var(--text-alt)' }}>
                     or click to browse
                   </div>
                 </>

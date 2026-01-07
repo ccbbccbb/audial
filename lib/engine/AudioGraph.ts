@@ -1,4 +1,4 @@
-import { TrackId, ReturnId, TrackAudioNodes, ReturnAudioNodes } from './types';
+import type { ReturnAudioNodes, ReturnId, TrackAudioNodes, TrackId } from './types';
 
 /**
  * AudioGraph manages the Web Audio API node routing for the multi-track DAW.
@@ -267,7 +267,9 @@ export class AudioGraph {
     Array.from(this.trackNodes.values()).forEach((nodes) => {
       nodes.gainNode?.disconnect();
       nodes.panNode?.disconnect();
-      Object.values(nodes.sendNodes).forEach((node) => node?.disconnect());
+      for (const node of Object.values(nodes.sendNodes)) {
+        node?.disconnect();
+      }
     });
 
     // Disconnect all return nodes

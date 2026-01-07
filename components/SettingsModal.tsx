@@ -1,9 +1,7 @@
-"use client";
+'use client';
 
 // Settings types - kept minimal for compatibility
-export interface Settings {
-  // Empty for now - no API keys needed
-}
+export type Settings = Record<string, never>;
 
 export function loadSettings(): Settings {
   return {};

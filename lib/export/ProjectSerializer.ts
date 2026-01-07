@@ -2,8 +2,8 @@
  * Project Serializer - Save and load full DAW projects
  */
 
-import { DAWState, TrackId, ReturnId } from '@/lib/engine/types';
-import { EffectInstance } from '@/lib/effects/EffectDefinitions';
+import type { EffectInstance } from '@/lib/effects/EffectDefinitions';
+import type { DAWState, ReturnId, TrackId } from '@/lib/engine/types';
 
 export const PROJECT_VERSION = 2;
 export const PROJECT_EXTENSION = '.audial';

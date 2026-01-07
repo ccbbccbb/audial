@@ -3,9 +3,9 @@
  */
 
 import {
-  EffectInstance,
-  effectDefinitions,
   createEffectInstance,
+  type EffectInstance,
+  effectDefinitions,
   instanceToStrudel,
 } from './EffectDefinitions';
 
@@ -44,10 +44,7 @@ export function addEffect(
 /**
  * Remove an effect from the chain by instance ID
  */
-export function removeEffect(
-  chain: EffectChainState,
-  instanceId: string
-): EffectChainState {
+export function removeEffect(chain: EffectChainState, instanceId: string): EffectChainState {
   return {
     effects: chain.effects.filter((e) => e.id !== instanceId),
   };
@@ -63,9 +60,7 @@ export function updateEffectValues(
 ): EffectChainState {
   return {
     effects: chain.effects.map((e) =>
-      e.id === instanceId
-        ? { ...e, values: { ...e.values, ...newValues } }
-        : e
+      e.id === instanceId ? { ...e, values: { ...e.values, ...newValues } } : e
     ),
   };
 }
@@ -73,14 +68,9 @@ export function updateEffectValues(
 /**
  * Toggle effect bypass state
  */
-export function toggleEffectBypass(
-  chain: EffectChainState,
-  instanceId: string
-): EffectChainState {
+export function toggleEffectBypass(chain: EffectChainState, instanceId: string): EffectChainState {
   return {
-    effects: chain.effects.map((e) =>
-      e.id === instanceId ? { ...e, bypassed: !e.bypassed } : e
-    ),
+    effects: chain.effects.map((e) => (e.id === instanceId ? { ...e, bypassed: !e.bypassed } : e)),
   };
 }
 

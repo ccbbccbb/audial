@@ -1,9 +1,8 @@
 // Re-export dataset types for use in the app
+
+export type { RetrievedSong } from './retrieve';
 export type {
-  SongIndexEntry,
   SongIndex,
+  SongIndexEntry,
   StylePriors,
-} from "./schema";
-
-export type { RetrievedSong } from "./retrieve";
-
+} from './schema';

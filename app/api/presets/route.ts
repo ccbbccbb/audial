@@ -1,8 +1,13 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { promises as fs } from 'fs';
-import path from 'path';
-import { Preset, validatePreset, createPreset, generatePresetId } from '@/lib/presets/PresetSchema';
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
+import { type NextRequest, NextResponse } from 'next/server';
 import { builtInPresets } from '@/lib/presets/PresetLibrary';
+import {
+  createPreset,
+  generatePresetId,
+  type Preset,
+  validatePreset,
+} from '@/lib/presets/PresetSchema';
 
 const PRESETS_DIR = path.join(process.cwd(), 'public', 'presets');
 const USER_PRESETS_FILE = path.join(PRESETS_DIR, 'user-presets.json');
@@ -68,10 +73,7 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error('Failed to load presets:', error);
-    return NextResponse.json(
-      { error: 'Failed to load presets' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to load presets' }, { status: 500 });
   }
 }
 
@@ -82,10 +84,7 @@ export async function POST(request: NextRequest) {
 
     // Validate required fields
     if (!body.name || !body.strudelCode) {
-      return NextResponse.json(
-        { error: 'Name and strudelCode are required' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Name and strudelCode are required' }, { status: 400 });
     }
 
     // Create preset
@@ -103,10 +102,7 @@ export async function POST(request: NextRequest) {
 
     // Validate preset
     if (!validatePreset(preset)) {
-      return NextResponse.json(
-        { error: 'Invalid preset structure' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Invalid preset structure' }, { status: 400 });
     }
 
     // Save to user presets
@@ -120,10 +116,7 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error('Failed to create preset:', error);
-    return NextResponse.json(
-      { error: 'Failed to create preset' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to create preset' }, { status: 500 });
   }
 }
 
@@ -134,28 +127,19 @@ export async function DELETE(request: NextRequest) {
     const id = searchParams.get('id');
 
     if (!id) {
-      return NextResponse.json(
-        { error: 'No preset ID provided' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'No preset ID provided' }, { status: 400 });
     }
 
     // Check if it's a built-in preset
     if (builtInPresets.some((p) => p.id === id)) {
-      return NextResponse.json(
-        { error: 'Cannot delete built-in presets' },
-        { status: 403 }
-      );
+      return NextResponse.json({ error: 'Cannot delete built-in presets' }, { status: 403 });
     }
 
     const data = await loadUserPresets();
     const presetIndex = data.presets.findIndex((p) => p.id === id);
 
     if (presetIndex === -1) {
-      return NextResponse.json(
-        { error: 'Preset not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: 'Preset not found' }, { status: 404 });
     }
 
     // Remove preset
@@ -165,10 +149,7 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Failed to delete preset:', error);
-    return NextResponse.json(
-      { error: 'Failed to delete preset' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to delete preset' }, { status: 500 });
   }
 }
 
@@ -179,28 +160,19 @@ export async function PATCH(request: NextRequest) {
     const { id, ...updates } = body;
 
     if (!id) {
-      return NextResponse.json(
-        { error: 'No preset ID provided' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'No preset ID provided' }, { status: 400 });
     }
 
     // Check if it's a built-in preset
     if (builtInPresets.some((p) => p.id === id)) {
-      return NextResponse.json(
-        { error: 'Cannot modify built-in presets' },
-        { status: 403 }
-      );
+      return NextResponse.json({ error: 'Cannot modify built-in presets' }, { status: 403 });
     }
 
     const data = await loadUserPresets();
     const preset = data.presets.find((p) => p.id === id);
 
     if (!preset) {
-      return NextResponse.json(
-        { error: 'Preset not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: 'Preset not found' }, { status: 404 });
     }
 
     // Apply updates
@@ -223,9 +195,6 @@ export async function PATCH(request: NextRequest) {
     });
   } catch (error) {
     console.error('Failed to update preset:', error);
-    return NextResponse.json(
-      { error: 'Failed to update preset' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to update preset' }, { status: 500 });
   }
 }

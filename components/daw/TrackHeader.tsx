@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { TrackId, TRACK_COLORS } from "@/lib/engine/types";
-import { useMultiTrackStore, selectTrack, selectMaster } from "@/lib/store/useMultiTrackStore";
-import BeatIndicator from "../clock/BeatIndicator";
+import { TRACK_COLORS, type TrackId } from '@/lib/engine/types';
+import { selectMaster, selectTrack, useMultiTrackStore } from '@/lib/store/useMultiTrackStore';
+import BeatIndicator from '../clock/BeatIndicator';
 
 interface TrackHeaderProps {
   trackId: TrackId;
@@ -20,8 +20,8 @@ export default function TrackHeader({ trackId }: TrackHeaderProps) {
     <div
       className="flex items-center justify-between px-2 py-1.5 border-b select-none"
       style={{
-        borderColor: "var(--border)",
-        background: track.isPlaying ? `${trackColor.primary}0d` : "transparent",
+        borderColor: 'var(--border)',
+        background: track.isPlaying ? `${trackColor.primary}0d` : 'transparent',
       }}
     >
       {/* Left: Track name (editable) */}
@@ -29,7 +29,7 @@ export default function TrackHeader({ trackId }: TrackHeaderProps) {
         <span
           className="w-2 h-2 rounded-full flex-shrink-0"
           style={{
-            background: track.isPlaying ? trackColor.primary : "var(--border)",
+            background: track.isPlaying ? trackColor.primary : 'var(--border)',
           }}
         />
         <input
@@ -56,10 +56,10 @@ export default function TrackHeader({ trackId }: TrackHeaderProps) {
       <button
         onClick={() => toggleCollapsed(trackId)}
         className="p-1 hover:opacity-80 transition-opacity text-xs"
-        style={{ color: "var(--text-alt)" }}
-        title={track.isCollapsed ? "Expand editor" : "Collapse editor"}
+        style={{ color: 'var(--text-alt)' }}
+        title={track.isCollapsed ? 'Expand editor' : 'Collapse editor'}
       >
-        {track.isCollapsed ? "▼" : "▲"}
+        {track.isCollapsed ? '▼' : '▲'}
       </button>
     </div>
   );

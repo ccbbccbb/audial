@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { useRef, useEffect, useCallback, useState } from "react";
-import WaveSurfer from "wavesurfer.js";
-import { SampleSlice } from "@/lib/samples/SampleManager";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import WaveSurfer from 'wavesurfer.js';
+import type { SampleSlice } from '@/lib/samples/SampleManager';
 
 interface WaveformDisplayProps {
   url?: string;
@@ -27,10 +27,10 @@ export default function WaveformDisplay({
   onSliceClick,
   onSeek,
   height = 80,
-  waveColor = "#FF0059",
-  progressColor = "#FF0059AA",
-  cursorColor = "#fff",
-  showTimeline = false,
+  waveColor = '#FF0059',
+  progressColor = '#FF0059AA',
+  cursorColor = '#fff',
+  showTimeline: _showTimeline = false,
   interactive = true,
 }: WaveformDisplayProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -61,20 +61,20 @@ export default function WaveformDisplay({
 
     wavesurferRef.current = wavesurfer;
 
-    wavesurfer.on("ready", () => {
+    wavesurfer.on('ready', () => {
       setIsReady(true);
       setDuration(wavesurfer.getDuration());
     });
 
-    wavesurfer.on("play", () => setIsPlaying(true));
-    wavesurfer.on("pause", () => setIsPlaying(false));
-    wavesurfer.on("finish", () => setIsPlaying(false));
+    wavesurfer.on('play', () => setIsPlaying(true));
+    wavesurfer.on('pause', () => setIsPlaying(false));
+    wavesurfer.on('finish', () => setIsPlaying(false));
 
-    wavesurfer.on("audioprocess", (time) => {
+    wavesurfer.on('audioprocess', (time) => {
       setCurrentTime(time);
     });
 
-    wavesurfer.on("seeking", (progress) => {
+    wavesurfer.on('seeking', (progress) => {
       setCurrentTime(progress * wavesurfer.getDuration());
       onSeek?.(progress);
     });
@@ -91,7 +91,7 @@ export default function WaveformDisplay({
     return () => {
       wavesurfer.destroy();
     };
-  }, [url, height, waveColor, progressColor, cursorColor, interactive, onSeek]);
+  }, [url, height, waveColor, progressColor, cursorColor, interactive, onSeek, audioBuffer]);
 
   // Update audio buffer when it changes
   useEffect(() => {
@@ -109,32 +109,35 @@ export default function WaveformDisplay({
   }, []);
 
   // Play specific slice
-  const playSlice = useCallback((slice: SampleSlice) => {
-    if (wavesurferRef.current && isReady) {
-      const startTime = slice.start * duration;
-      const endTime = slice.end * duration;
-      wavesurferRef.current.setTime(startTime);
-      wavesurferRef.current.play();
+  const playSlice = useCallback(
+    (slice: SampleSlice) => {
+      if (wavesurferRef.current && isReady) {
+        const startTime = slice.start * duration;
+        const endTime = slice.end * duration;
+        wavesurferRef.current.setTime(startTime);
+        wavesurferRef.current.play();
 
-      // Stop at slice end
-      const checkInterval = setInterval(() => {
-        if (wavesurferRef.current) {
-          const current = wavesurferRef.current.getCurrentTime();
-          if (current >= endTime) {
-            wavesurferRef.current.pause();
-            clearInterval(checkInterval);
+        // Stop at slice end
+        const checkInterval = setInterval(() => {
+          if (wavesurferRef.current) {
+            const current = wavesurferRef.current.getCurrentTime();
+            if (current >= endTime) {
+              wavesurferRef.current.pause();
+              clearInterval(checkInterval);
+            }
           }
-        }
-      }, 50);
-    }
-  }, [isReady, duration]);
+        }, 50);
+      }
+    },
+    [isReady, duration]
+  );
 
   // Format time display
   const formatTime = (seconds: number): string => {
     const mins = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60);
     const ms = Math.floor((seconds % 1) * 100);
-    return `${mins}:${secs.toString().padStart(2, "0")}.${ms.toString().padStart(2, "0")}`;
+    return `${mins}:${secs.toString().padStart(2, '0')}.${ms.toString().padStart(2, '0')}`;
   };
 
   return (
@@ -144,7 +147,7 @@ export default function WaveformDisplay({
         <div
           ref={containerRef}
           className="rounded overflow-hidden"
-          style={{ background: "var(--surface)" }}
+          style={{ background: 'var(--surface)' }}
         />
 
         {/* Slice markers overlay */}
@@ -154,13 +157,12 @@ export default function WaveformDisplay({
               <div
                 key={index}
                 className={`absolute top-0 bottom-0 border-l-2 pointer-events-auto cursor-pointer ${
-                  selectedSlice === index ? "bg-white/10" : "hover:bg-white/5"
+                  selectedSlice === index ? 'bg-white/10' : 'hover:bg-white/5'
                 }`}
                 style={{
                   left: `${slice.start * 100}%`,
                   width: `${(slice.end - slice.start) * 100}%`,
-                  borderColor:
-                    selectedSlice === index ? "var(--accent)" : "rgba(255,255,255,0.3)",
+                  borderColor: selectedSlice === index ? 'var(--accent)' : 'rgba(255,255,255,0.3)',
                 }}
                 onClick={() => {
                   onSliceClick?.(index);
@@ -171,9 +173,8 @@ export default function WaveformDisplay({
                 <span
                   className="absolute top-0.5 left-0.5 text-[8px] px-1 rounded"
                   style={{
-                    background:
-                      selectedSlice === index ? "var(--accent)" : "rgba(0,0,0,0.5)",
-                    color: "white",
+                    background: selectedSlice === index ? 'var(--accent)' : 'rgba(0,0,0,0.5)',
+                    color: 'white',
                   }}
                 >
                   {index + 1}
@@ -186,7 +187,7 @@ export default function WaveformDisplay({
         {/* Loading state */}
         {!isReady && (url || audioBuffer) && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-            <span className="text-xs" style={{ color: "var(--text-alt)" }}>
+            <span className="text-xs" style={{ color: 'var(--text-alt)' }}>
               Loading...
             </span>
           </div>
@@ -203,8 +204,8 @@ export default function WaveformDisplay({
               disabled={!isReady}
               className="w-6 h-6 rounded flex items-center justify-center"
               style={{
-                background: isPlaying ? "var(--accent)" : "var(--surface)",
-                color: isPlaying ? "white" : "var(--text-alt)",
+                background: isPlaying ? 'var(--accent)' : 'var(--surface)',
+                color: isPlaying ? 'white' : 'var(--text-alt)',
               }}
             >
               {isPlaying ? (
@@ -218,15 +219,15 @@ export default function WaveformDisplay({
                 </svg>
               )}
             </button>
-            <span className="text-[10px] font-mono" style={{ color: "var(--text-alt)" }}>
+            <span className="text-[10px] font-mono" style={{ color: 'var(--text-alt)' }}>
               {formatTime(currentTime)} / {formatTime(duration)}
             </span>
           </div>
 
           {/* Slice info */}
           {slices.length > 0 && (
-            <span className="text-[9px]" style={{ color: "var(--text-alt)" }}>
-              {slices.length} slice{slices.length !== 1 ? "s" : ""}
+            <span className="text-[9px]" style={{ color: 'var(--text-alt)' }}>
+              {slices.length} slice{slices.length !== 1 ? 's' : ''}
             </span>
           )}
         </div>
@@ -255,10 +256,10 @@ function audioBufferToBlob(audioBuffer: AudioBuffer): Blob {
   const view = new DataView(arrayBuffer);
 
   // WAV header
-  writeString(view, 0, "RIFF");
+  writeString(view, 0, 'RIFF');
   view.setUint32(4, 36 + dataSize, true);
-  writeString(view, 8, "WAVE");
-  writeString(view, 12, "fmt ");
+  writeString(view, 8, 'WAVE');
+  writeString(view, 12, 'fmt ');
   view.setUint32(16, 16, true);
   view.setUint16(20, format, true);
   view.setUint16(22, numChannels, true);
@@ -266,7 +267,7 @@ function audioBufferToBlob(audioBuffer: AudioBuffer): Blob {
   view.setUint32(28, sampleRate * blockAlign, true);
   view.setUint16(32, blockAlign, true);
   view.setUint16(34, bitDepth, true);
-  writeString(view, 36, "data");
+  writeString(view, 36, 'data');
   view.setUint32(40, dataSize, true);
 
   // Interleave channels and write samples
@@ -285,7 +286,7 @@ function audioBufferToBlob(audioBuffer: AudioBuffer): Blob {
     }
   }
 
-  return new Blob([arrayBuffer], { type: "audio/wav" });
+  return new Blob([arrayBuffer], { type: 'audio/wav' });
 }
 
 function writeString(view: DataView, offset: number, string: string): void {

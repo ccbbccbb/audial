@@ -1,28 +1,28 @@
-"use client";
+'use client';
 
-import { useState, useCallback } from "react";
 import {
-  DndContext,
   closestCenter,
+  DndContext,
+  type DragEndEvent,
   KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
-  DragEndEvent,
-} from "@dnd-kit/core";
+} from '@dnd-kit/core';
 import {
   arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
+} from '@dnd-kit/sortable';
+import { useCallback, useState } from 'react';
 import {
-  EffectInstance,
-  effectsByCategory,
   categoryInfo,
-  EffectCategory,
-} from "@/lib/effects/EffectDefinitions";
-import EffectCard from "./EffectCard";
+  type EffectCategory,
+  type EffectInstance,
+  effectsByCategory,
+} from '@/lib/effects/EffectDefinitions';
+import EffectCard from './EffectCard';
 
 interface EffectChainPanelProps {
   effects: EffectInstance[];
@@ -43,7 +43,7 @@ export default function EffectChainPanel({
   onUpdateEffect,
   onToggleBypass,
   onReorderEffects,
-  title = "Effects",
+  title = 'Effects',
   compact = false,
   maxHeight = 300,
 }: EffectChainPanelProps) {
@@ -85,25 +85,25 @@ export default function EffectChainPanel({
   return (
     <div
       className="rounded border"
-      style={{ background: "var(--surface-alt)", borderColor: "var(--border)" }}
+      style={{ background: 'var(--surface-alt)', borderColor: 'var(--border)' }}
     >
       {/* Header */}
       <div
         className="flex items-center justify-between px-2 py-1.5 border-b"
-        style={{ borderColor: "var(--border)" }}
+        style={{ borderColor: 'var(--border)' }}
       >
         <span
-          className={`font-medium ${compact ? "text-[10px]" : "text-xs"}`}
-          style={{ color: "var(--text)" }}
+          className={`font-medium ${compact ? 'text-[10px]' : 'text-xs'}`}
+          style={{ color: 'var(--text)' }}
         >
           {title}
         </span>
         <button
           onClick={() => setIsAddMenuOpen(!isAddMenuOpen)}
-          className={`${compact ? "text-[10px] px-1.5" : "text-xs px-2"} py-0.5 rounded font-medium transition-colors`}
+          className={`${compact ? 'text-[10px] px-1.5' : 'text-xs px-2'} py-0.5 rounded font-medium transition-colors`}
           style={{
-            background: isAddMenuOpen ? "var(--accent)" : "var(--border)",
-            color: isAddMenuOpen ? "white" : "var(--text)",
+            background: isAddMenuOpen ? 'var(--accent)' : 'var(--border)',
+            color: isAddMenuOpen ? 'white' : 'var(--text)',
           }}
         >
           + Add
@@ -114,7 +114,7 @@ export default function EffectChainPanel({
       {isAddMenuOpen && (
         <div
           className="border-b p-2"
-          style={{ borderColor: "var(--border)", background: "var(--surface)" }}
+          style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
         >
           {!selectedCategory ? (
             // Category selection
@@ -136,9 +136,15 @@ export default function EffectChainPanel({
               <button
                 onClick={() => setSelectedCategory(null)}
                 className="text-[10px] mb-1.5 flex items-center gap-1"
-                style={{ color: "var(--text-alt)" }}
+                style={{ color: 'var(--text-alt)' }}
               >
-                <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg
+                  className="w-3 h-3"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
                   <path d="M15 18l-6-6 6-6" />
                 </svg>
                 Back
@@ -151,15 +157,13 @@ export default function EffectChainPanel({
                     className="px-2 py-1.5 rounded text-[10px] font-medium text-left border"
                     style={{
                       borderColor: categoryInfo[selectedCategory].color,
-                      color: "var(--text)",
+                      color: 'var(--text)',
                     }}
                   >
-                    <div style={{ color: categoryInfo[selectedCategory].color }}>
-                      {effect.name}
-                    </div>
+                    <div style={{ color: categoryInfo[selectedCategory].color }}>{effect.name}</div>
                     <div
                       className="text-[8px] opacity-70 truncate"
-                      style={{ color: "var(--text-alt)" }}
+                      style={{ color: 'var(--text-alt)' }}
                     >
                       {effect.description}
                     </div>
@@ -173,14 +177,11 @@ export default function EffectChainPanel({
 
       {/* Effect List */}
       <div
-        className={`overflow-y-auto ${compact ? "p-1" : "p-2"} space-y-1`}
+        className={`overflow-y-auto ${compact ? 'p-1' : 'p-2'} space-y-1`}
         style={{ maxHeight: `${maxHeight}px` }}
       >
         {effects.length === 0 ? (
-          <div
-            className="text-center py-4 text-[10px]"
-            style={{ color: "var(--text-alt)" }}
-          >
+          <div className="text-center py-4 text-[10px]" style={{ color: 'var(--text-alt)' }}>
             No effects added.
             <br />
             Click "+ Add" to add effects.
@@ -199,9 +200,7 @@ export default function EffectChainPanel({
                 <EffectCard
                   key={instance.id}
                   instance={instance}
-                  onUpdateValue={(paramId, value) =>
-                    onUpdateEffect(instance.id, paramId, value)
-                  }
+                  onUpdateValue={(paramId, value) => onUpdateEffect(instance.id, paramId, value)}
                   onToggleBypass={() => onToggleBypass(instance.id)}
                   onRemove={() => onRemoveEffect(instance.id)}
                   compact={compact}
@@ -216,9 +215,9 @@ export default function EffectChainPanel({
       {effects.length > 0 && (
         <div
           className="px-2 py-1 border-t text-[9px]"
-          style={{ borderColor: "var(--border)", color: "var(--text-alt)" }}
+          style={{ borderColor: 'var(--border)', color: 'var(--text-alt)' }}
         >
-          {effects.length} effect{effects.length !== 1 ? "s" : ""} •{" "}
+          {effects.length} effect{effects.length !== 1 ? 's' : ''} •{' '}
           {effects.filter((e) => !e.bypassed).length} active
         </div>
       )}

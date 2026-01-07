@@ -7,10 +7,10 @@ export interface SampleMetadata {
   name: string;
   filename: string;
   path: string;
-  duration: number;  // seconds
+  duration: number; // seconds
   sampleRate: number;
   channels: number;
-  size: number;      // bytes
+  size: number; // bytes
   createdAt: number;
   tags: string[];
 }
@@ -18,12 +18,12 @@ export interface SampleMetadata {
 export interface LoadedSample {
   metadata: SampleMetadata;
   audioBuffer: AudioBuffer;
-  peaks: Float32Array[];  // Waveform peaks for visualization
+  peaks: Float32Array[]; // Waveform peaks for visualization
 }
 
 export interface SampleSlice {
-  start: number;    // 0-1 normalized position
-  end: number;      // 0-1 normalized position
+  start: number; // 0-1 normalized position
+  end: number; // 0-1 normalized position
   index: number;
 }
 
@@ -131,10 +131,7 @@ export async function loadSampleFromFile(file: File): Promise<LoadedSample> {
 /**
  * Generate waveform peaks from audio buffer
  */
-export function generatePeaks(
-  audioBuffer: AudioBuffer,
-  targetLength: number
-): Float32Array[] {
+export function generatePeaks(audioBuffer: AudioBuffer, targetLength: number): Float32Array[] {
   const peaks: Float32Array[] = [];
   const channelCount = audioBuffer.numberOfChannels;
   const samplesPerPixel = Math.floor(audioBuffer.length / targetLength);
@@ -208,9 +205,7 @@ export function generateSampleStrudelCode(
 
   if (slices && slices.length > 0) {
     // Generate pattern with slices
-    const slicePattern = slices
-      .map((s, i) => `${varName}:${i}`)
-      .join(' ');
+    const slicePattern = slices.map((_s, i) => `${varName}:${i}`).join(' ');
     code += `$: s("${slicePattern}")\n`;
   } else {
     code += `$: s("${pattern}")\n`;

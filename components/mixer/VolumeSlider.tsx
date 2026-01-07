@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useState, useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from 'react';
 
 interface VolumeSliderProps {
-  value: number;  // 0-1
+  value: number; // 0-1
   onChange: (value: number) => void;
   color?: string;
   height?: number;
@@ -13,7 +13,7 @@ interface VolumeSliderProps {
 export default function VolumeSlider({
   value,
   onChange,
-  color = "var(--accent)",
+  color = 'var(--accent)',
   height = 80,
   label,
 }: VolumeSliderProps) {
@@ -63,7 +63,7 @@ export default function VolumeSlider({
   return (
     <div className="flex flex-col items-center gap-1">
       {label && (
-        <span className="text-[10px]" style={{ color: "var(--text-alt)" }}>
+        <span className="text-[10px]" style={{ color: 'var(--text-alt)' }}>
           {label}
         </span>
       )}
@@ -73,7 +73,7 @@ export default function VolumeSlider({
         style={{
           width: 20,
           height,
-          background: "var(--border)",
+          background: 'var(--border)',
         }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -97,12 +97,12 @@ export default function VolumeSlider({
           className="absolute left-0 right-0 h-1 rounded"
           style={{
             bottom: `calc(${value * 100}% - 2px)`,
-            background: "white",
-            boxShadow: "0 1px 3px rgba(0,0,0,0.3)",
+            background: 'white',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.3)',
           }}
         />
       </div>
-      <span className="text-[10px] tabular-nums" style={{ color: "var(--text-alt)" }}>
+      <span className="text-[10px] tabular-nums" style={{ color: 'var(--text-alt)' }}>
         {percentage}
       </span>
     </div>

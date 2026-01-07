@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { useRef, useCallback, useEffect, useState } from "react";
-import { TrackId, TRACK_COLORS } from "@/lib/engine/types";
-import { useMultiTrackStore, selectTrack } from "@/lib/store/useMultiTrackStore";
-import TrackEditor, { TrackEditorHandle } from "./TrackEditor";
-import TrackHeader from "./TrackHeader";
-import TrackControls from "./TrackControls";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { TRACK_COLORS, type TrackId } from '@/lib/engine/types';
+import { selectTrack, useMultiTrackStore } from '@/lib/store/useMultiTrackStore';
+import TrackControls from './TrackControls';
+import TrackEditor, { type TrackEditorHandle } from './TrackEditor';
+import TrackHeader from './TrackHeader';
 
 interface TrackCellProps {
   trackId: TrackId;
@@ -79,10 +79,10 @@ export default function TrackCell({ trackId }: TrackCellProps) {
     <div
       className="flex flex-col h-full min-h-0 overflow-hidden"
       style={{
-        borderColor: track.isPlaying ? trackColor.primary : "var(--border)",
-        borderWidth: "1px",
-        borderStyle: "solid",
-        borderRadius: "4px",
+        borderColor: track.isPlaying ? trackColor.primary : 'var(--border)',
+        borderWidth: '1px',
+        borderStyle: 'solid',
+        borderRadius: '4px',
       }}
     >
       {/* Header */}

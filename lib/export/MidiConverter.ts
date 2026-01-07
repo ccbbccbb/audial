@@ -5,22 +5,22 @@
 import MidiWriter from 'midi-writer-js';
 
 export interface MidiNote {
-  pitch: number | string;  // MIDI note number or note name (e.g., "C4")
-  startTime: number;       // Start time in beats
-  duration: number;        // Duration in beats
-  velocity: number;        // 0-127
-  channel?: number;        // MIDI channel (1-16)
+  pitch: number | string; // MIDI note number or note name (e.g., "C4")
+  startTime: number; // Start time in beats
+  duration: number; // Duration in beats
+  velocity: number; // 0-127
+  channel?: number; // MIDI channel (1-16)
 }
 
 export interface MidiTrackData {
   name: string;
   notes: MidiNote[];
-  instrument?: number;     // GM program number (0-127)
+  instrument?: number; // GM program number (0-127)
 }
 
 export interface MidiExportOptions {
   bpm: number;
-  timeSignature?: [number, number];  // [numerator, denominator]
+  timeSignature?: [number, number]; // [numerator, denominator]
   tracks: MidiTrackData[];
 }
 
@@ -28,13 +28,27 @@ export interface MidiExportOptions {
  * Note name to MIDI number mapping
  */
 const NOTE_NAMES: Record<string, number> = {
-  'c': 0, 'c#': 1, 'db': 1,
-  'd': 2, 'd#': 3, 'eb': 3,
-  'e': 4, 'fb': 4, 'e#': 5,
-  'f': 5, 'f#': 6, 'gb': 6,
-  'g': 7, 'g#': 8, 'ab': 8,
-  'a': 9, 'a#': 10, 'bb': 10,
-  'b': 11, 'cb': 11, 'b#': 0,
+  c: 0,
+  'c#': 1,
+  db: 1,
+  d: 2,
+  'd#': 3,
+  eb: 3,
+  e: 4,
+  fb: 4,
+  'e#': 5,
+  f: 5,
+  'f#': 6,
+  gb: 6,
+  g: 7,
+  'g#': 8,
+  ab: 8,
+  a: 9,
+  'a#': 10,
+  bb: 10,
+  b: 11,
+  cb: 11,
+  'b#': 0,
 };
 
 /**
@@ -47,7 +61,7 @@ export function noteNameToMidi(noteName: string): number {
   }
 
   const [, name, octaveStr] = match;
-  const octave = parseInt(octaveStr);
+  const octave = parseInt(octaveStr, 10);
   const semitone = NOTE_NAMES[name];
 
   if (semitone === undefined) {
@@ -129,11 +143,7 @@ export function createMidiFile(options: MidiExportOptions): Blob {
  * Parse simple Strudel pattern to extract notes
  * This is a simplified parser - full Strudel patterns are complex
  */
-export function parseStrudelNotes(
-  code: string,
-  bpm: number,
-  durationBars: number
-): MidiNote[] {
+export function parseStrudelNotes(code: string, _bpm: number, durationBars: number): MidiNote[] {
   const notes: MidiNote[] = [];
 
   // Extract note patterns from simple expressions like note("c3 d3 e3")
@@ -160,7 +170,7 @@ export function parseStrudelNotes(
         const midiNote = noteNameToMidi(noteName);
         notes.push({
           pitch: midiNote,
-          startTime: bar * beatsPerBar + (i * noteDuration) % beatsPerBar,
+          startTime: bar * beatsPerBar + ((i * noteDuration) % beatsPerBar),
           duration: noteDuration * 0.9, // Slightly shorter for articulation
           velocity: 100,
         });

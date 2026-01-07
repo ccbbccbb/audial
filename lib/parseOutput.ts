@@ -14,7 +14,7 @@ export function parseClaudeOutput(response: string): ParseResult {
     return {
       success: false,
       code: null,
-      error: "empty response",
+      error: 'empty response',
       rawResponse: response,
     };
   }
@@ -47,7 +47,7 @@ export function parseClaudeOutput(response: string): ParseResult {
     return {
       success: false,
       code: null,
-      error: "no code block found in response",
+      error: 'no code block found in response',
       rawResponse: response,
     };
   }
@@ -63,14 +63,14 @@ export function parseClaudeOutput(response: string): ParseResult {
 
   // extract the single code block
   const codeMatch = matches[0];
-  const code = codeMatch[1]?.trim() || "";
+  const code = codeMatch[1]?.trim() || '';
   const fullMatch = codeMatch[0];
 
   if (!code) {
     return {
       success: false,
       code: null,
-      error: "code block is empty",
+      error: 'code block is empty',
       rawResponse: response,
     };
   }
@@ -81,24 +81,24 @@ export function parseClaudeOutput(response: string): ParseResult {
 
   if (beforeBlock.length > 0) {
     // allow very minimal whitespace or newlines, reject actual text
-    const hasRealContent = /\S/.test(beforeBlock.replace(/[\n\r\s]/g, ""));
+    const hasRealContent = /\S/.test(beforeBlock.replace(/[\n\r\s]/g, ''));
     if (hasRealContent) {
       return {
         success: false,
         code: null,
-        error: "found prose before code block - response must contain only code",
+        error: 'found prose before code block - response must contain only code',
         rawResponse: response,
       };
     }
   }
 
   if (afterBlock.length > 0) {
-    const hasRealContent = /\S/.test(afterBlock.replace(/[\n\r\s]/g, ""));
+    const hasRealContent = /\S/.test(afterBlock.replace(/[\n\r\s]/g, ''));
     if (hasRealContent) {
       return {
         success: false,
         code: null,
-        error: "found prose after code block - response must contain only code",
+        error: 'found prose after code block - response must contain only code',
         rawResponse: response,
       };
     }
@@ -124,45 +124,54 @@ export function parseClaudeOutput(response: string): ParseResult {
 
 // validate the code content meets requirements
 function validateCodeContent(code: string): { valid: boolean; error: string | null } {
-  const lines = code.split("\n");
-  
+  const lines = code.split('\n');
+
   // find first non-empty, non-comment line
-  let firstCodeLine = "";
+  let firstCodeLine = '';
   for (const line of lines) {
     const trimmed = line.trim();
-    if (trimmed && !trimmed.startsWith("//")) {
+    if (trimmed && !trimmed.startsWith('//')) {
       firstCodeLine = trimmed;
       break;
     }
   }
 
   if (!firstCodeLine) {
-    return { valid: false, error: "code contains no executable statements" };
+    return { valid: false, error: 'code contains no executable statements' };
   }
 
   // must start with setcpm (or a comment followed by setcpm on first code line)
-  if (!firstCodeLine.startsWith("setcpm(") && !firstCodeLine.startsWith("setcpm (")) {
-    return { valid: false, error: `code must start with setcpm(...), found: ${firstCodeLine.substring(0, 30)}...` };
+  if (!firstCodeLine.startsWith('setcpm(') && !firstCodeLine.startsWith('setcpm (')) {
+    return {
+      valid: false,
+      error: `code must start with setcpm(...), found: ${firstCodeLine.substring(0, 30)}...`,
+    };
   }
 
   // must have at least one voice assignment ($:)
   const voicePattern = /\$:/;
   if (!voicePattern.test(code)) {
-    return { valid: false, error: "code must contain at least one voice assignment ($:)" };
+    return { valid: false, error: 'code must contain at least one voice assignment ($:)' };
   }
 
   // check for balanced parentheses
   const openParens = (code.match(/\(/g) || []).length;
   const closeParens = (code.match(/\)/g) || []).length;
   if (openParens !== closeParens) {
-    return { valid: false, error: `unbalanced parentheses: ${openParens} open, ${closeParens} close` };
+    return {
+      valid: false,
+      error: `unbalanced parentheses: ${openParens} open, ${closeParens} close`,
+    };
   }
 
   // check for balanced brackets
   const openBrackets = (code.match(/\[/g) || []).length;
   const closeBrackets = (code.match(/\]/g) || []).length;
   if (openBrackets !== closeBrackets) {
-    return { valid: false, error: `unbalanced brackets: ${openBrackets} open, ${closeBrackets} close` };
+    return {
+      valid: false,
+      error: `unbalanced brackets: ${openBrackets} open, ${closeBrackets} close`,
+    };
   }
 
   // check for balanced braces
@@ -177,13 +186,7 @@ function validateCodeContent(code: string): { valid: boolean; error: string | nu
 
 // check if text looks like strudel code
 function looksLikeStrudelCode(text: string): boolean {
-  const patterns = [
-    /setcpm\s*\(/i,
-    /\$:/,
-    /note\s*\(/,
-    /s\s*\(/,
-    /\.gain\s*\(/,
-  ];
+  const patterns = [/setcpm\s*\(/i, /\$:/, /note\s*\(/, /s\s*\(/, /\.gain\s*\(/];
 
   let matches = 0;
   for (const pattern of patterns) {
@@ -203,9 +206,9 @@ function cleanCode(code: string): string {
 
   // handle escape sequences
   cleaned = cleaned.replace(/\\([nrt])/g, (_, char) => {
-    if (char === "n") return "\n";
-    if (char === "t") return "\t";
-    if (char === "r") return "\r";
+    if (char === 'n') return '\n';
+    if (char === 't') return '\t';
+    if (char === 'r') return '\r';
     return char;
   });
 
@@ -216,11 +219,10 @@ function cleanCode(code: string): string {
 export function isCodeUnchanged(oldCode: string, newCode: string): boolean {
   const normalize = (code: string) =>
     code
-      .split("\n")
+      .split('\n')
       .map((line) => line.trim())
       .filter((line) => line.length > 0)
-      .join("\n");
+      .join('\n');
 
   return normalize(oldCode) === normalize(newCode);
 }
-

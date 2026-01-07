@@ -1,14 +1,18 @@
-"use client";
+'use client';
 
-import { useState, useCallback, useRef, useEffect } from "react";
-import dynamic from "next/dynamic";
-import FileBrowser from "@/components/FileBrowser";
-import QuadrantGrid from "@/components/daw/QuadrantGrid";
-import MixerPanel from "@/components/mixer/MixerPanel";
-import { useMultiTrackStore, selectMaster, selectHasPlayingTracks } from "@/lib/store/useMultiTrackStore";
-import BeatIndicator from "@/components/clock/BeatIndicator";
+import dynamic from 'next/dynamic';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import BeatIndicator from '@/components/clock/BeatIndicator';
+import QuadrantGrid from '@/components/daw/QuadrantGrid';
+import FileBrowser from '@/components/FileBrowser';
+import MixerPanel from '@/components/mixer/MixerPanel';
+import {
+  selectHasPlayingTracks,
+  selectMaster,
+  useMultiTrackStore,
+} from '@/lib/store/useMultiTrackStore';
 
-const ClaudePanel = dynamic(() => import("@/components/ClaudePanel"), { ssr: false });
+const ClaudePanel = dynamic(() => import('@/components/ClaudePanel'), { ssr: false });
 
 // Breakpoint for mobile layout
 const MOBILE_BREAKPOINT = 768;
@@ -60,32 +64,35 @@ export default function Home() {
   }, []);
 
   // Handle file selection from browser (legacy support)
-  const handleSelectFile = useCallback((code: string, metadata: GenerationMetadata) => {
-    // For now, load into track 1
-    const track = useMultiTrackStore.getState().tracks[1];
-    useMultiTrackStore.getState().setTrackCode(1, code);
-    setCurrentFile(metadata);
-    if (metadata.isLiveEditing) {
-      setCurrentLiveEditingId(metadata.id);
-    }
-    showToast(`Loaded into Track 1: ${metadata.prompt || metadata.filename}`);
-  }, [showToast]);
+  const handleSelectFile = useCallback(
+    (code: string, metadata: GenerationMetadata) => {
+      // For now, load into track 1
+      const _track = useMultiTrackStore.getState().tracks[1];
+      useMultiTrackStore.getState().setTrackCode(1, code);
+      setCurrentFile(metadata);
+      if (metadata.isLiveEditing) {
+        setCurrentLiveEditingId(metadata.id);
+      }
+      showToast(`Loaded into Track 1: ${metadata.prompt || metadata.filename}`);
+    },
+    [showToast]
+  );
 
   // Handle live editing toggle
-  const handleSetLiveEditing = useCallback((id: string | null) => {
-    setCurrentLiveEditingId(id);
-    if (id) {
-      showToast("Live editing enabled");
-    } else {
-      showToast("Live editing disabled");
-    }
-  }, [showToast]);
+  const handleSetLiveEditing = useCallback(
+    (id: string | null) => {
+      setCurrentLiveEditingId(id);
+      if (id) {
+        showToast('Live editing enabled');
+      } else {
+        showToast('Live editing disabled');
+      }
+    },
+    [showToast]
+  );
 
   return (
-    <div
-      ref={containerRef}
-      className="flex flex-col h-screen w-screen min-h-0 min-w-0 bg-surface"
-    >
+    <div ref={containerRef} className="flex flex-col h-screen w-screen min-h-0 min-w-0 bg-surface">
       {/* Toast notification */}
       {toast && (
         <div
@@ -93,7 +100,7 @@ export default function Home() {
           style={{
             background: '#FF0059',
             color: '#fff',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.3)'
+            boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
           }}
         >
           {toast}
@@ -116,7 +123,7 @@ export default function Home() {
           background: 'var(--surface-alt)',
           paddingTop: '2px',
           paddingBottom: '2px',
-          borderBottom: '1px solid var(--border)'
+          borderBottom: '1px solid var(--border)',
         }}
       >
         {/* Logo */}
@@ -155,27 +162,29 @@ export default function Home() {
             <button
               onClick={() => setMasterBpm(master.bpm - 1)}
               className="w-5 h-5 text-xs rounded hover:opacity-80"
-              style={{ color: "var(--text-alt)", border: "1px solid var(--border)" }}
+              style={{ color: 'var(--text-alt)', border: '1px solid var(--border)' }}
             >
               -
             </button>
             <input
               type="number"
               value={master.bpm}
-              onChange={(e) => setMasterBpm(parseInt(e.target.value) || 120)}
+              onChange={(e) => setMasterBpm(parseInt(e.target.value, 10) || 120)}
               className="w-12 text-center text-xs font-mono bg-transparent border rounded outline-none"
-              style={{ borderColor: "var(--border)", color: "var(--accent)" }}
+              style={{ borderColor: 'var(--border)', color: 'var(--accent)' }}
               min={20}
               max={300}
             />
             <button
               onClick={() => setMasterBpm(master.bpm + 1)}
               className="w-5 h-5 text-xs rounded hover:opacity-80"
-              style={{ color: "var(--text-alt)", border: "1px solid var(--border)" }}
+              style={{ color: 'var(--text-alt)', border: '1px solid var(--border)' }}
             >
               +
             </button>
-            <span className="text-[10px] ml-1" style={{ color: "var(--text-alt)" }}>BPM</span>
+            <span className="text-[10px] ml-1" style={{ color: 'var(--text-alt)' }}>
+              BPM
+            </span>
           </div>
 
           {/* Beat indicator */}
@@ -187,8 +196,8 @@ export default function Home() {
               onClick={stopAllTracks}
               className="px-2 py-1 text-xs font-bold rounded"
               style={{
-                background: "#ef4444",
-                color: "white",
+                background: '#ef4444',
+                color: 'white',
               }}
             >
               STOP ALL
@@ -205,7 +214,15 @@ export default function Home() {
             style={{ color: 'var(--text-alt)' }}
             title="Browse saved generations"
           >
-            <svg className="w-5 h-5 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              className="w-5 h-5 md:w-6 md:h-6"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
             </svg>
           </button>
@@ -215,9 +232,17 @@ export default function Home() {
             onClick={() => setIsChatCollapsed(!isChatCollapsed)}
             className="p-2 md:p-3 rounded-lg transition-all"
             style={{ color: 'var(--text-alt)' }}
-            title={isChatCollapsed ? "Show chat panel" : "Hide chat panel"}
+            title={isChatCollapsed ? 'Show chat panel' : 'Hide chat panel'}
           >
-            <svg className="w-5 h-5 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              className="w-5 h-5 md:w-6 md:h-6"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               {isChatCollapsed ? (
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
               ) : (
@@ -236,9 +261,7 @@ export default function Home() {
         {/* DAW area: Quadrant Grid + Mixer */}
         <div className="flex flex-col flex-1 min-h-0 min-w-0">
           {/* Quadrant Grid */}
-          <div className="flex-1 min-h-0">
-            {mounted && <QuadrantGrid isMobile={isMobile} />}
-          </div>
+          <div className="flex-1 min-h-0">{mounted && <QuadrantGrid isMobile={isMobile} />}</div>
 
           {/* Mixer Panel */}
           <MixerPanel compact={isMobile} />

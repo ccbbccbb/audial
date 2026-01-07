@@ -1,17 +1,17 @@
-"use client";
+'use client';
 
-import { useState, useMemo } from "react";
+import { useMemo, useState } from 'react';
+import { builtInPresets, getCategoryCounts } from '@/lib/presets/PresetLibrary';
 import {
-  Preset,
-  PresetCategory,
   categoryInfo,
-  searchPresets,
   filterByCategory,
+  type Preset,
+  type PresetCategory,
+  type PresetSortOption,
+  searchPresets,
   sortPresets,
-  PresetSortOption,
-} from "@/lib/presets/PresetSchema";
-import { builtInPresets, getCategoryCounts } from "@/lib/presets/PresetLibrary";
-import PresetCard from "./PresetCard";
+} from '@/lib/presets/PresetSchema';
+import PresetCard from './PresetCard';
 
 interface PresetBrowserProps {
   onInsertCode: (code: string) => void;
@@ -24,9 +24,9 @@ export default function PresetBrowser({
   onClose,
   userPresets = [],
 }: PresetBrowserProps) {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<PresetCategory | "all">("all");
-  const [sortBy, setSortBy] = useState<PresetSortOption>("name");
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<PresetCategory | 'all'>('all');
+  const [sortBy, setSortBy] = useState<PresetSortOption>('name');
   const [showUserOnly, setShowUserOnly] = useState(false);
 
   const categoryCounts = useMemo(() => getCategoryCounts(), []);
@@ -60,27 +60,33 @@ export default function PresetBrowser({
   return (
     <div
       className="flex flex-col h-full overflow-hidden rounded border"
-      style={{ background: "var(--surface-alt)", borderColor: "var(--border)" }}
+      style={{ background: 'var(--surface-alt)', borderColor: 'var(--border)' }}
     >
       {/* Header */}
       <div
         className="flex items-center justify-between px-3 py-2 border-b"
-        style={{ borderColor: "var(--border)" }}
+        style={{ borderColor: 'var(--border)' }}
       >
-        <span className="text-sm font-medium" style={{ color: "var(--text)" }}>
+        <span className="text-sm font-medium" style={{ color: 'var(--text)' }}>
           Presets
         </span>
         <div className="flex items-center gap-2">
-          <span className="text-[10px]" style={{ color: "var(--text-alt)" }}>
+          <span className="text-[10px]" style={{ color: 'var(--text-alt)' }}>
             {filteredPresets.length} presets
           </span>
           {onClose && (
             <button
               onClick={onClose}
               className="p-1 rounded hover:bg-white/10"
-              style={{ color: "var(--text-alt)" }}
+              style={{ color: 'var(--text-alt)' }}
             >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg
+                className="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
                 <path d="M18 6L6 18M6 6l12 12" />
               </svg>
             </button>
@@ -89,7 +95,7 @@ export default function PresetBrowser({
       </div>
 
       {/* Search and filters */}
-      <div className="px-3 py-2 space-y-2 border-b" style={{ borderColor: "var(--border)" }}>
+      <div className="px-3 py-2 space-y-2 border-b" style={{ borderColor: 'var(--border)' }}>
         {/* Search */}
         <div className="relative">
           <input
@@ -98,7 +104,7 @@ export default function PresetBrowser({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full px-2 py-1.5 pl-7 text-xs rounded border bg-transparent"
-            style={{ borderColor: "var(--border)", color: "var(--text)" }}
+            style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
           />
           <svg
             className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5"
@@ -106,7 +112,7 @@ export default function PresetBrowser({
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
-            style={{ color: "var(--text-alt)" }}
+            style={{ color: 'var(--text-alt)' }}
           >
             <circle cx="11" cy="11" r="8" />
             <path d="M21 21l-4.35-4.35" />
@@ -116,13 +122,13 @@ export default function PresetBrowser({
         {/* Category filter */}
         <div className="flex flex-wrap gap-1">
           <button
-            onClick={() => setSelectedCategory("all")}
+            onClick={() => setSelectedCategory('all')}
             className={`px-2 py-0.5 text-[10px] rounded transition-colors ${
-              selectedCategory === "all" ? "font-bold" : ""
+              selectedCategory === 'all' ? 'font-bold' : ''
             }`}
             style={{
-              background: selectedCategory === "all" ? "var(--accent)" : "var(--surface)",
-              color: selectedCategory === "all" ? "white" : "var(--text-alt)",
+              background: selectedCategory === 'all' ? 'var(--accent)' : 'var(--surface)',
+              color: selectedCategory === 'all' ? 'white' : 'var(--text-alt)',
             }}
           >
             All ({allPresets.length})
@@ -136,11 +142,11 @@ export default function PresetBrowser({
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-2 py-0.5 text-[10px] rounded transition-colors ${
-                  selectedCategory === cat ? "font-bold" : ""
+                  selectedCategory === cat ? 'font-bold' : ''
                 }`}
                 style={{
-                  background: selectedCategory === cat ? info.color : "var(--surface)",
-                  color: selectedCategory === cat ? "white" : "var(--text-alt)",
+                  background: selectedCategory === cat ? info.color : 'var(--surface)',
+                  color: selectedCategory === cat ? 'white' : 'var(--text-alt)',
                 }}
               >
                 {info.icon} {info.name} ({count})
@@ -152,14 +158,14 @@ export default function PresetBrowser({
         {/* Sort and filter options */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-[10px]" style={{ color: "var(--text-alt)" }}>
+            <span className="text-[10px]" style={{ color: 'var(--text-alt)' }}>
               Sort:
             </span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as PresetSortOption)}
               className="px-1.5 py-0.5 text-[10px] rounded border bg-transparent"
-              style={{ borderColor: "var(--border)", color: "var(--text)" }}
+              style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
             >
               <option value="name">Name</option>
               <option value="date">Date</option>
@@ -173,9 +179,9 @@ export default function PresetBrowser({
                 checked={showUserOnly}
                 onChange={(e) => setShowUserOnly(e.target.checked)}
                 className="w-3 h-3"
-                style={{ accentColor: "var(--accent)" }}
+                style={{ accentColor: 'var(--accent)' }}
               />
-              <span style={{ color: "var(--text-alt)" }}>User only</span>
+              <span style={{ color: 'var(--text-alt)' }}>User only</span>
             </label>
           )}
         </div>
@@ -184,7 +190,7 @@ export default function PresetBrowser({
       {/* Preset list */}
       <div className="flex-1 overflow-y-auto p-2 space-y-2">
         {filteredPresets.length === 0 ? (
-          <div className="text-center py-8 text-xs" style={{ color: "var(--text-alt)" }}>
+          <div className="text-center py-8 text-xs" style={{ color: 'var(--text-alt)' }}>
             No presets found.
             {searchQuery && (
               <>
@@ -203,7 +209,7 @@ export default function PresetBrowser({
       {/* Footer */}
       <div
         className="px-3 py-2 border-t text-[9px] text-center"
-        style={{ borderColor: "var(--border)", color: "var(--text-alt)" }}
+        style={{ borderColor: 'var(--border)', color: 'var(--text-alt)' }}
       >
         Tip: Click a preset to expand and customize parameters
       </div>

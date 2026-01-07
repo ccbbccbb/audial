@@ -1,29 +1,25 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { ReturnId } from "@/lib/engine/types";
-import {
-  useMultiTrackStore,
-  selectReturn,
-} from "@/lib/store/useMultiTrackStore";
-import VolumeSlider from "./VolumeSlider";
-import EffectChainPanel from "../effects/EffectChainPanel";
-import { EffectInstance } from "@/lib/effects/EffectDefinitions";
+import { useState } from 'react';
+import type { ReturnId } from '@/lib/engine/types';
+import { selectReturn, useMultiTrackStore } from '@/lib/store/useMultiTrackStore';
+import EffectChainPanel from '../effects/EffectChainPanel';
+import VolumeSlider from './VolumeSlider';
 
 // Return track colors
 const returnColors: Record<ReturnId, string> = {
-  A: "#F59E0B", // Amber - Reverb
-  B: "#3B82F6", // Blue - Delay
-  C: "#10B981", // Emerald - Filter
-  D: "#8B5CF6", // Purple - Custom
+  A: '#F59E0B', // Amber - Reverb
+  B: '#3B82F6', // Blue - Delay
+  C: '#10B981', // Emerald - Filter
+  D: '#8B5CF6', // Purple - Custom
 };
 
 // Default return track names
 const returnNames: Record<ReturnId, string> = {
-  A: "Reverb",
-  B: "Delay",
-  C: "Filter",
-  D: "Custom",
+  A: 'Reverb',
+  B: 'Delay',
+  C: 'Filter',
+  D: 'Custom',
 };
 
 interface ReturnChannelProps {
@@ -52,19 +48,19 @@ export default function ReturnChannel({ returnId, compact = false }: ReturnChann
         <div className="flex items-center gap-1">
           <span
             className="w-4 h-4 rounded flex items-center justify-center text-[9px] font-bold"
-            style={{ background: color, color: "white" }}
+            style={{ background: color, color: 'white' }}
           >
             {returnId}
           </span>
           <button
             onClick={() => toggleReturnMute(returnId)}
-            className={`w-5 h-5 text-[8px] font-bold rounded ${returnTrack.isMuted ? "opacity-50" : ""}`}
+            className={`w-5 h-5 text-[8px] font-bold rounded ${returnTrack.isMuted ? 'opacity-50' : ''}`}
             style={{
-              background: returnTrack.isMuted ? "var(--border)" : color,
-              color: returnTrack.isMuted ? "var(--text-alt)" : "white",
+              background: returnTrack.isMuted ? 'var(--border)' : color,
+              color: returnTrack.isMuted ? 'var(--text-alt)' : 'white',
             }}
           >
-            {returnTrack.isMuted ? "M" : returnNames[returnId].charAt(0)}
+            {returnTrack.isMuted ? 'M' : returnNames[returnId].charAt(0)}
           </button>
         </div>
         <VolumeSlider
@@ -83,11 +79,11 @@ export default function ReturnChannel({ returnId, compact = false }: ReturnChann
       <div className="flex items-center gap-1">
         <span
           className="w-5 h-5 rounded flex items-center justify-center text-[10px] font-bold"
-          style={{ background: color, color: "white" }}
+          style={{ background: color, color: 'white' }}
         >
           {returnId}
         </span>
-        <span className="text-[10px] font-medium" style={{ color: "var(--text)" }}>
+        <span className="text-[10px] font-medium" style={{ color: 'var(--text)' }}>
           {returnNames[returnId]}
         </span>
       </div>
@@ -98,14 +94,14 @@ export default function ReturnChannel({ returnId, compact = false }: ReturnChann
         <button
           onClick={() => toggleReturnMute(returnId)}
           className={`w-6 h-5 text-[9px] font-bold rounded transition-colors ${
-            returnTrack.isMuted ? "opacity-60" : ""
+            returnTrack.isMuted ? 'opacity-60' : ''
           }`}
           style={{
-            background: returnTrack.isMuted ? "var(--accent)" : "var(--surface)",
-            color: returnTrack.isMuted ? "white" : "var(--text-alt)",
-            border: `1px solid ${returnTrack.isMuted ? "var(--accent)" : "var(--border)"}`,
+            background: returnTrack.isMuted ? 'var(--accent)' : 'var(--surface)',
+            color: returnTrack.isMuted ? 'white' : 'var(--text-alt)',
+            border: `1px solid ${returnTrack.isMuted ? 'var(--accent)' : 'var(--border)'}`,
           }}
-          title={returnTrack.isMuted ? "Unmute return" : "Mute return"}
+          title={returnTrack.isMuted ? 'Unmute return' : 'Mute return'}
         >
           M
         </button>
@@ -115,13 +111,13 @@ export default function ReturnChannel({ returnId, compact = false }: ReturnChann
           onClick={() => toggleReturnLock(returnId)}
           className="w-6 h-5 text-[9px] rounded transition-colors"
           style={{
-            background: returnTrack.isLocked ? color : "var(--surface)",
-            color: returnTrack.isLocked ? "white" : "var(--text-alt)",
-            border: `1px solid ${returnTrack.isLocked ? color : "var(--border)"}`,
+            background: returnTrack.isLocked ? color : 'var(--surface)',
+            color: returnTrack.isLocked ? 'white' : 'var(--text-alt)',
+            border: `1px solid ${returnTrack.isLocked ? color : 'var(--border)'}`,
           }}
-          title={returnTrack.isLocked ? "Unlock effects" : "Lock effects"}
+          title={returnTrack.isLocked ? 'Unlock effects' : 'Lock effects'}
         >
-          {returnTrack.isLocked ? "🔒" : "🔓"}
+          {returnTrack.isLocked ? '🔒' : '🔓'}
         </button>
 
         {/* Effects button */}
@@ -129,9 +125,9 @@ export default function ReturnChannel({ returnId, compact = false }: ReturnChann
           onClick={() => setShowEffects(!showEffects)}
           className="w-6 h-5 text-[9px] font-bold rounded transition-colors"
           style={{
-            background: showEffects ? color : "var(--surface)",
-            color: showEffects ? "white" : "var(--text-alt)",
-            border: `1px solid ${showEffects ? color : "var(--border)"}`,
+            background: showEffects ? color : 'var(--surface)',
+            color: showEffects ? 'white' : 'var(--text-alt)',
+            border: `1px solid ${showEffects ? color : 'var(--border)'}`,
           }}
           title="Show/hide effects"
         >
@@ -152,7 +148,7 @@ export default function ReturnChannel({ returnId, compact = false }: ReturnChann
       {showEffects && (
         <div
           className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-20"
-          style={{ width: "200px" }}
+          style={{ width: '200px' }}
         >
           <EffectChainPanel
             effects={returnTrack.effects}

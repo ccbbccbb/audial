@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
-import { promises as fs } from "fs";
-import path from "path";
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
+import { type NextRequest, NextResponse } from 'next/server';
 
-const GENERATIONS_DIR = path.join(process.cwd(), "generations");
-const INDEX_FILE = path.join(GENERATIONS_DIR, "index.json");
+const GENERATIONS_DIR = path.join(process.cwd(), 'generations');
+const INDEX_FILE = path.join(GENERATIONS_DIR, 'index.json');
 
 interface GenerationMetadata {
   id: string;
@@ -32,7 +32,7 @@ async function ensureDir() {
 // Load the index file
 async function loadIndex(): Promise<GenerationsIndex> {
   try {
-    const data = await fs.readFile(INDEX_FILE, "utf-8");
+    const data = await fs.readFile(INDEX_FILE, 'utf-8');
     return JSON.parse(data);
   } catch {
     return { files: [], version: 1 };
@@ -48,8 +48,8 @@ async function saveIndex(index: GenerationsIndex) {
 // GET - List all generations or get a specific one
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const id = searchParams.get("id");
-  const content = searchParams.get("content") === "true";
+  const id = searchParams.get('id');
+  const content = searchParams.get('content') === 'true';
 
   try {
     const index = await loadIndex();
@@ -57,12 +57,12 @@ export async function GET(req: NextRequest) {
     if (id) {
       const file = index.files.find((f) => f.id === id);
       if (!file) {
-        return NextResponse.json({ error: "File not found" }, { status: 404 });
+        return NextResponse.json({ error: 'File not found' }, { status: 404 });
       }
 
       if (content) {
         const filePath = path.join(GENERATIONS_DIR, file.filename);
-        const code = await fs.readFile(filePath, "utf-8");
+        const code = await fs.readFile(filePath, 'utf-8');
         return NextResponse.json({ ...file, code });
       }
 
@@ -72,7 +72,7 @@ export async function GET(req: NextRequest) {
     // Return all files (metadata only)
     return NextResponse.json(index);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown error";
+    const message = error instanceof Error ? error.message : 'Unknown error';
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
@@ -84,7 +84,7 @@ export async function POST(req: NextRequest) {
     const { code, prompt, starred = false, isLiveEditing = false } = body;
 
     if (!code) {
-      return NextResponse.json({ error: "Code is required" }, { status: 400 });
+      return NextResponse.json({ error: 'Code is required' }, { status: 400 });
     }
 
     await ensureDir();
@@ -92,10 +92,10 @@ export async function POST(req: NextRequest) {
 
     // Generate ID and filename
     const id = `gen_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-    const slug = (prompt || "untitled")
+    const slug = (prompt || 'untitled')
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "")
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
       .slice(0, 30);
     const timestamp = new Date().toISOString().slice(0, 10);
     const filename = `${timestamp}-${slug || id.slice(4, 12)}.js`;
@@ -108,7 +108,7 @@ export async function POST(req: NextRequest) {
     const metadata: GenerationMetadata = {
       id,
       filename,
-      prompt: prompt || "",
+      prompt: prompt || '',
       createdAt: Date.now(),
       updatedAt: Date.now(),
       starred,
@@ -124,7 +124,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(metadata, { status: 201 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown error";
+    const message = error instanceof Error ? error.message : 'Unknown error';
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
@@ -136,14 +136,14 @@ export async function PATCH(req: NextRequest) {
     const { id, starred, isLiveEditing, code } = body;
 
     if (!id) {
-      return NextResponse.json({ error: "ID is required" }, { status: 400 });
+      return NextResponse.json({ error: 'ID is required' }, { status: 400 });
     }
 
     const index = await loadIndex();
     const fileIndex = index.files.findIndex((f) => f.id === id);
 
     if (fileIndex === -1) {
-      return NextResponse.json({ error: "File not found" }, { status: 404 });
+      return NextResponse.json({ error: 'File not found' }, { status: 404 });
     }
 
     // If setting live editing, unset others first
@@ -153,10 +153,10 @@ export async function PATCH(req: NextRequest) {
 
     // Update metadata
     const file = index.files[fileIndex];
-    if (typeof starred === "boolean") {
+    if (typeof starred === 'boolean') {
       file.starred = starred;
     }
-    if (typeof isLiveEditing === "boolean") {
+    if (typeof isLiveEditing === 'boolean') {
       file.isLiveEditing = isLiveEditing;
     }
     file.updatedAt = Date.now();
@@ -170,7 +170,7 @@ export async function PATCH(req: NextRequest) {
 
     return NextResponse.json(file);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown error";
+    const message = error instanceof Error ? error.message : 'Unknown error';
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useState, useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from 'react';
 
 interface PanKnobProps {
-  value: number;  // -1 to 1
+  value: number; // -1 to 1
   onChange: (value: number) => void;
   size?: number;
   color?: string;
@@ -13,7 +13,7 @@ export default function PanKnob({
   value,
   onChange,
   size = 32,
-  color = "var(--accent)",
+  color = 'var(--accent)',
 }: PanKnobProps) {
   const [isDragging, setIsDragging] = useState(false);
   const startYRef = useRef(0);
@@ -47,14 +47,19 @@ export default function PanKnob({
   }, []);
 
   const handleDoubleClick = useCallback(() => {
-    onChange(0);  // Reset to center
+    onChange(0); // Reset to center
   }, [onChange]);
 
   // Convert value (-1 to 1) to rotation angle (-135 to 135 degrees)
   const rotation = value * 135;
 
   // Display label
-  const displayLabel = value === 0 ? "C" : value < 0 ? `L${Math.abs(Math.round(value * 100))}` : `R${Math.round(value * 100)}`;
+  const displayLabel =
+    value === 0
+      ? 'C'
+      : value < 0
+        ? `L${Math.abs(Math.round(value * 100))}`
+        : `R${Math.round(value * 100)}`;
 
   return (
     <div className="flex flex-col items-center gap-1">
@@ -82,9 +87,10 @@ export default function PanKnob({
           {/* Active arc from center */}
           {value !== 0 && (
             <path
-              d={value > 0
-                ? `M 16 4 A 12 12 0 0 1 ${16 + Math.sin(value * 2.356) * 12} ${16 - Math.cos(value * 2.356) * 12}`
-                : `M ${16 + Math.sin(value * 2.356) * 12} ${16 - Math.cos(value * 2.356) * 12} A 12 12 0 0 1 16 4`
+              d={
+                value > 0
+                  ? `M 16 4 A 12 12 0 0 1 ${16 + Math.sin(value * 2.356) * 12} ${16 - Math.cos(value * 2.356) * 12}`
+                  : `M ${16 + Math.sin(value * 2.356) * 12} ${16 - Math.cos(value * 2.356) * 12} A 12 12 0 0 1 16 4`
               }
               fill="none"
               stroke={color}
@@ -99,18 +105,25 @@ export default function PanKnob({
             y1="16"
             x2="16"
             y2="8"
-            stroke={isDragging ? color : "var(--text-alt)"}
+            stroke={isDragging ? color : 'var(--text-alt)'}
             strokeWidth="2"
             strokeLinecap="round"
             transform={`rotate(${rotation} 16 16)`}
           />
 
           {/* Center dot */}
-          <circle cx="16" cy="16" r="3" fill="var(--surface)" stroke="var(--border)" strokeWidth="1" />
+          <circle
+            cx="16"
+            cy="16"
+            r="3"
+            fill="var(--surface)"
+            stroke="var(--border)"
+            strokeWidth="1"
+          />
         </svg>
       </div>
 
-      <span className="text-[10px] tabular-nums" style={{ color: "var(--text-alt)" }}>
+      <span className="text-[10px] tabular-nums" style={{ color: 'var(--text-alt)' }}>
         {displayLabel}
       </span>
     </div>

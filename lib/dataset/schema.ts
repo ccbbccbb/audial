@@ -31,4 +31,3 @@ export interface StylePriors {
   version: string;
   generated_at: string;
 }
-

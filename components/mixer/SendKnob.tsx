@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface SendKnobProps {
   label: string;
@@ -15,7 +15,7 @@ export default function SendKnob({
   label,
   value,
   onChange,
-  color = "var(--accent)",
+  color = 'var(--accent)',
   size = 28,
   disabled = false,
 }: SendKnobProps) {
@@ -64,29 +64,26 @@ export default function SendKnob({
 
   useEffect(() => {
     if (isDragging) {
-      window.addEventListener("mousemove", handleMouseMove);
-      window.addEventListener("mouseup", handleMouseUp);
+      window.addEventListener('mousemove', handleMouseMove);
+      window.addEventListener('mouseup', handleMouseUp);
       return () => {
-        window.removeEventListener("mousemove", handleMouseMove);
-        window.removeEventListener("mouseup", handleMouseUp);
+        window.removeEventListener('mousemove', handleMouseMove);
+        window.removeEventListener('mouseup', handleMouseUp);
       };
     }
   }, [isDragging, handleMouseMove, handleMouseUp]);
 
   return (
-    <div
-      className="flex flex-col items-center gap-0.5"
-      style={{ opacity: disabled ? 0.4 : 1 }}
-    >
+    <div className="flex flex-col items-center gap-0.5" style={{ opacity: disabled ? 0.4 : 1 }}>
       {/* Knob container */}
       <div
         ref={knobRef}
-        className={`relative rounded-full cursor-${disabled ? "default" : "ns-resize"} select-none`}
+        className={`relative rounded-full cursor-${disabled ? 'default' : 'ns-resize'} select-none`}
         style={{
           width: size,
           height: size,
-          background: "var(--surface)",
-          border: `2px solid ${value > 0 ? color : "var(--border)"}`,
+          background: 'var(--surface)',
+          border: `2px solid ${value > 0 ? color : 'var(--border)'}`,
         }}
         onMouseDown={handleMouseDown}
         onDoubleClick={handleDoubleClick}
@@ -97,12 +94,12 @@ export default function SendKnob({
           className="absolute w-0.5 rounded-full"
           style={{
             height: size * 0.35,
-            background: value > 0 ? color : "var(--text-alt)",
-            left: "50%",
-            top: "15%",
-            transformOrigin: "center bottom",
+            background: value > 0 ? color : 'var(--text-alt)',
+            left: '50%',
+            top: '15%',
+            transformOrigin: 'center bottom',
             transform: `translateX(-50%) rotate(${angle}deg)`,
-            transition: isDragging ? "none" : "transform 0.1s",
+            transition: isDragging ? 'none' : 'transform 0.1s',
           }}
         />
 
@@ -112,10 +109,10 @@ export default function SendKnob({
           style={{
             width: size * 0.2,
             height: size * 0.2,
-            background: value > 0 ? color : "var(--border)",
-            left: "50%",
-            top: "50%",
-            transform: "translate(-50%, -50%)",
+            background: value > 0 ? color : 'var(--border)',
+            left: '50%',
+            top: '50%',
+            transform: 'translate(-50%, -50%)',
           }}
         />
 
@@ -143,7 +140,7 @@ export default function SendKnob({
       {/* Label */}
       <span
         className="text-[8px] font-medium"
-        style={{ color: value > 0 ? color : "var(--text-alt)" }}
+        style={{ color: value > 0 ? color : 'var(--text-alt)' }}
       >
         {label}
       </span>

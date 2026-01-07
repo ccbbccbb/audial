@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { Preset, categoryInfo, applyPresetParams } from "@/lib/presets/PresetSchema";
-import { useState } from "react";
+import { useState } from 'react';
+import { applyPresetParams, categoryInfo, type Preset } from '@/lib/presets/PresetSchema';
 
 interface PresetCardProps {
   preset: Preset;
@@ -31,16 +31,16 @@ export default function PresetCard({ preset, onInsert, compact = false }: Preset
       <button
         onClick={handleInsert}
         className="w-full px-2 py-1.5 rounded border text-left hover:border-current transition-colors group"
-        style={{ borderColor: "var(--border)" }}
+        style={{ borderColor: 'var(--border)' }}
       >
         <div className="flex items-center gap-1.5">
           <span
             className="w-5 h-5 rounded flex items-center justify-center text-[10px]"
-            style={{ background: category.color, color: "white" }}
+            style={{ background: category.color, color: 'white' }}
           >
             {category.icon}
           </span>
-          <span className="text-xs font-medium truncate" style={{ color: "var(--text)" }}>
+          <span className="text-xs font-medium truncate" style={{ color: 'var(--text)' }}>
             {preset.name}
           </span>
         </div>
@@ -51,43 +51,43 @@ export default function PresetCard({ preset, onInsert, compact = false }: Preset
   return (
     <div
       className="rounded border overflow-hidden"
-      style={{ borderColor: isExpanded ? category.color : "var(--border)" }}
+      style={{ borderColor: isExpanded ? category.color : 'var(--border)' }}
     >
       {/* Header */}
       <div
         className="flex items-center gap-2 px-3 py-2 cursor-pointer"
         onClick={() => setIsExpanded(!isExpanded)}
-        style={{ background: isExpanded ? `${category.color}15` : "transparent" }}
+        style={{ background: isExpanded ? `${category.color}15` : 'transparent' }}
       >
         <span
           className="w-6 h-6 rounded flex items-center justify-center text-xs"
-          style={{ background: category.color, color: "white" }}
+          style={{ background: category.color, color: 'white' }}
         >
           {category.icon}
         </span>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-medium" style={{ color: "var(--text)" }}>
+            <span className="text-sm font-medium" style={{ color: 'var(--text)' }}>
               {preset.name}
             </span>
             <span
               className="text-[9px] px-1.5 py-0.5 rounded"
-              style={{ background: category.color, color: "white" }}
+              style={{ background: category.color, color: 'white' }}
             >
               {category.name}
             </span>
           </div>
-          <div className="text-[10px] truncate" style={{ color: "var(--text-alt)" }}>
+          <div className="text-[10px] truncate" style={{ color: 'var(--text-alt)' }}>
             {preset.description}
           </div>
         </div>
         <svg
-          className={`w-4 h-4 transition-transform ${isExpanded ? "rotate-180" : ""}`}
+          className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
-          style={{ color: "var(--text-alt)" }}
+          style={{ color: 'var(--text-alt)' }}
         >
           <path d="M6 9l6 6 6-6" />
         </svg>
@@ -95,7 +95,7 @@ export default function PresetCard({ preset, onInsert, compact = false }: Preset
 
       {/* Expanded content */}
       {isExpanded && (
-        <div className="px-3 py-2 space-y-2 border-t" style={{ borderColor: "var(--border)" }}>
+        <div className="px-3 py-2 space-y-2 border-t" style={{ borderColor: 'var(--border)' }}>
           {/* Tags */}
           {preset.tags.length > 0 && (
             <div className="flex flex-wrap gap-1">
@@ -103,7 +103,7 @@ export default function PresetCard({ preset, onInsert, compact = false }: Preset
                 <span
                   key={tag}
                   className="text-[9px] px-1.5 py-0.5 rounded"
-                  style={{ background: "var(--surface)", color: "var(--text-alt)" }}
+                  style={{ background: 'var(--surface)', color: 'var(--text-alt)' }}
                 >
                   {tag}
                 </span>
@@ -114,37 +114,35 @@ export default function PresetCard({ preset, onInsert, compact = false }: Preset
           {/* Parameters */}
           {preset.params.length > 0 && (
             <div className="space-y-1.5">
-              <span className="text-[10px] font-medium" style={{ color: "var(--text-alt)" }}>
+              <span className="text-[10px] font-medium" style={{ color: 'var(--text-alt)' }}>
                 Parameters
               </span>
               {preset.params.map((param) => (
                 <div key={param.id} className="flex items-center gap-2">
                   <label
                     className="text-[10px] w-16 truncate"
-                    style={{ color: "var(--text-alt)" }}
+                    style={{ color: 'var(--text-alt)' }}
                     title={param.description}
                   >
                     {param.name}
                   </label>
-                  {param.type === "number" && (
+                  {param.type === 'number' && (
                     <>
                       <input
                         type="range"
                         min={param.min}
                         max={param.max}
                         step={param.step || 1}
-                        value={paramValues[param.id] as number ?? param.default}
-                        onChange={(e) =>
-                          handleParamChange(param.id, parseFloat(e.target.value))
-                        }
+                        value={(paramValues[param.id] as number) ?? param.default}
+                        onChange={(e) => handleParamChange(param.id, parseFloat(e.target.value))}
                         className="flex-1 h-1.5"
                         style={{ accentColor: category.color }}
                       />
                       <span
                         className="text-[9px] w-10 text-right font-mono"
-                        style={{ color: "var(--text-alt)" }}
+                        style={{ color: 'var(--text-alt)' }}
                       >
-                        {typeof paramValues[param.id] === "number"
+                        {typeof paramValues[param.id] === 'number'
                           ? (paramValues[param.id] as number).toFixed(
                               param.step && param.step < 1 ? 2 : 0
                             )
@@ -152,21 +150,21 @@ export default function PresetCard({ preset, onInsert, compact = false }: Preset
                       </span>
                     </>
                   )}
-                  {param.type === "string" && (
+                  {param.type === 'string' && (
                     <input
                       type="text"
-                      value={paramValues[param.id] as string ?? param.default}
+                      value={(paramValues[param.id] as string) ?? param.default}
                       onChange={(e) => handleParamChange(param.id, e.target.value)}
                       className="flex-1 px-1.5 py-0.5 text-[10px] rounded border bg-transparent"
-                      style={{ borderColor: "var(--border)", color: "var(--text)" }}
+                      style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
                     />
                   )}
-                  {param.type === "select" && param.options && (
+                  {param.type === 'select' && param.options && (
                     <select
-                      value={paramValues[param.id] as string ?? param.default}
+                      value={(paramValues[param.id] as string) ?? param.default}
                       onChange={(e) => handleParamChange(param.id, e.target.value)}
                       className="flex-1 px-1.5 py-0.5 text-[10px] rounded border bg-transparent"
-                      style={{ borderColor: "var(--border)", color: "var(--text)" }}
+                      style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
                     >
                       {param.options.map((opt) => (
                         <option key={opt} value={opt}>
@@ -184,7 +182,7 @@ export default function PresetCard({ preset, onInsert, compact = false }: Preset
           <button
             onClick={handleInsert}
             className="w-full px-3 py-1.5 text-xs font-medium rounded transition-colors"
-            style={{ background: category.color, color: "white" }}
+            style={{ background: category.color, color: 'white' }}
           >
             Insert Code
           </button>

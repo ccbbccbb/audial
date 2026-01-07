@@ -4,7 +4,7 @@
  * Dataset has been removed - returns null.
  */
 
-import { SongIndex } from "./schema";
+import type { SongIndex } from './schema';
 
 export function loadSongIndex(): SongIndex | null {
   // Dataset has been removed - return null gracefully
@@ -14,4 +14,3 @@ export function loadSongIndex(): SongIndex | null {
 export function getSongIndex(): SongIndex | null {
   return null;
 }
-

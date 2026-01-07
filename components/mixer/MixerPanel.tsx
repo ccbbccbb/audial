@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { TrackId, ReturnId } from "@/lib/engine/types";
-import TrackChannel from "./TrackChannel";
-import ReturnChannel from "./ReturnChannel";
-import MasterChannel from "./MasterChannel";
+import { useState } from 'react';
+import type { ReturnId, TrackId } from '@/lib/engine/types';
+import MasterChannel from './MasterChannel';
+import ReturnChannel from './ReturnChannel';
+import TrackChannel from './TrackChannel';
 
 interface MixerPanelProps {
   compact?: boolean;
@@ -19,10 +19,10 @@ export default function MixerPanel({ compact = false }: MixerPanelProps) {
     return (
       <div
         className="flex items-center justify-center py-2 cursor-pointer hover:bg-opacity-50"
-        style={{ background: "var(--surface-alt)", borderTop: "1px solid var(--border)" }}
+        style={{ background: 'var(--surface-alt)', borderTop: '1px solid var(--border)' }}
         onClick={() => setIsCollapsed(false)}
       >
-        <span className="text-xs" style={{ color: "var(--text-alt)" }}>
+        <span className="text-xs" style={{ color: 'var(--text-alt)' }}>
           ▲ Show Mixer
         </span>
       </div>
@@ -32,17 +32,17 @@ export default function MixerPanel({ compact = false }: MixerPanelProps) {
   return (
     <div
       className="border-t"
-      style={{ background: "var(--surface-alt)", borderColor: "var(--border)" }}
+      style={{ background: 'var(--surface-alt)', borderColor: 'var(--border)' }}
     >
       {/* Header with collapse toggle */}
       <div
         className="flex items-center justify-between px-3 py-1 cursor-pointer hover:opacity-80"
         onClick={() => setIsCollapsed(true)}
       >
-        <span className="text-xs font-medium" style={{ color: "var(--text-alt)" }}>
+        <span className="text-xs font-medium" style={{ color: 'var(--text-alt)' }}>
           MIXER
         </span>
-        <span className="text-xs" style={{ color: "var(--text-alt)" }}>
+        <span className="text-xs" style={{ color: 'var(--text-alt)' }}>
           ▼
         </span>
       </div>
@@ -50,7 +50,7 @@ export default function MixerPanel({ compact = false }: MixerPanelProps) {
       {/* Channel strips */}
       <div
         className="flex items-end justify-center gap-1 px-2 pb-2 overflow-x-auto"
-        style={{ maxHeight: compact ? "120px" : "200px" }}
+        style={{ maxHeight: compact ? '120px' : '200px' }}
       >
         {/* Track channels */}
         {trackIds.map((id) => (
@@ -58,10 +58,7 @@ export default function MixerPanel({ compact = false }: MixerPanelProps) {
         ))}
 
         {/* Divider */}
-        <div
-          className="self-stretch mx-2"
-          style={{ width: 1, background: "var(--border)" }}
-        />
+        <div className="self-stretch mx-2" style={{ width: 1, background: 'var(--border)' }} />
 
         {/* Return channels */}
         {returnIds.map((id) => (
@@ -69,10 +66,7 @@ export default function MixerPanel({ compact = false }: MixerPanelProps) {
         ))}
 
         {/* Divider */}
-        <div
-          className="self-stretch mx-2"
-          style={{ width: 1, background: "var(--border)" }}
-        />
+        <div className="self-stretch mx-2" style={{ width: 1, background: 'var(--border)' }} />
 
         {/* Master channel */}
         <MasterChannel compact={compact} />

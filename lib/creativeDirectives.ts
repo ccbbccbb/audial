@@ -1,9 +1,9 @@
 // generation configuration for balanced composition
 // focus on musical coherence
 
-import { retrieveSongs } from "./dataset/retrieve";
-import { readSnippet } from "./dataset/readSnippet";
-import { getStylePriors } from "./dataset/stylePriors";
+import { readSnippet } from './dataset/readSnippet';
+import { retrieveSongs } from './dataset/retrieve';
+import { getStylePriors } from './dataset/stylePriors';
 
 // config values for balanced generation
 export function getConfigValues(): {
@@ -23,71 +23,77 @@ export function getConfigValues(): {
 // build a user prompt that reinforces the feeling-first approach
 // ALWAYS includes dataset references if available (always-on retrieval)
 export function buildUserPrompt(userRequest: string): string {
-  let referenceSection = "";
-  
+  let referenceSection = '';
+
   try {
     // Always-on retrieval: get top-k + diverse exemplar
     const retrieved = retrieveSongs(userRequest, 3, 1, 4);
-    
+
     // Load style priors
     const stylePriors = getStylePriors();
-    
-    
+
     if (retrieved.length > 0 || stylePriors) {
-      referenceSection = "\n\n═══════════════════════════════════════════════════════════════════\nREFERENCE DATASET (audial strudel songs)\n═══════════════════════════════════════════════════════════════════\n\n";
-      referenceSection += "Use these as inspiration only. Do not copy verbatim. Borrow structure, groove, and arrangement ideas. Change melody, rhythm, and harmony — references are structural inspiration only.\n\n";
-      
+      referenceSection =
+        '\n\n═══════════════════════════════════════════════════════════════════\nREFERENCE DATASET (audial strudel songs)\n═══════════════════════════════════════════════════════════════════\n\n';
+      referenceSection +=
+        'Use these as inspiration only. Do not copy verbatim. Borrow structure, groove, and arrangement ideas. Change melody, rhythm, and harmony — references are structural inspiration only.\n\n';
+
       // Add style priors if available
       if (stylePriors && stylePriors.summary_bullets.length > 0) {
-        referenceSection += "Style priors (from dataset):\n";
+        referenceSection += 'Style priors (from dataset):\n';
         for (const bullet of stylePriors.summary_bullets.slice(0, 6)) {
           referenceSection += `- ${bullet}\n`;
         }
-        referenceSection += "\n";
+        referenceSection += '\n';
       }
-      
+
       if (retrieved.length > 0) {
         // Separate top references from diverse exemplar
         const topRefs = retrieved.slice(0, -1);
-        const diverseRef = retrieved.length > topRefs.length ? retrieved[retrieved.length - 1] : null;
-        
+        const diverseRef =
+          retrieved.length > topRefs.length ? retrieved[retrieved.length - 1] : null;
+
         if (topRefs.length > 0) {
-          referenceSection += "Top references:\n\n";
+          referenceSection += 'Top references:\n\n';
           for (const { song } of topRefs) {
             const snippet = readSnippet(song);
-            
-            referenceSection += `[${song.title}${song.author ? ` by ${song.author}` : ""}]\n`;
-            referenceSection += `Genres: ${song.genres.join(", ") || "none"}\n`;
-            referenceSection += `Moods: ${song.moods.join(", ") || "none"}\n`;
-            referenceSection += `Techniques: ${song.techniques.slice(0, 3).join(", ") || "none"}\n`;
+
+            referenceSection += `[${song.title}${song.author ? ` by ${song.author}` : ''}]\n`;
+            referenceSection += `Genres: ${song.genres.join(', ') || 'none'}\n`;
+            referenceSection += `Moods: ${song.moods.join(', ') || 'none'}\n`;
+            referenceSection += `Techniques: ${song.techniques.slice(0, 3).join(', ') || 'none'}\n`;
             if (song.bpm) {
               referenceSection += `BPM: ${song.bpm}\n`;
             }
             referenceSection += `\nSnippet:\n${snippet}\n\n`;
           }
         }
-        
+
         if (diverseRef) {
-          referenceSection += "Diverse exemplar (different style):\n\n";
+          referenceSection += 'Diverse exemplar (different style):\n\n';
           const { song } = diverseRef;
           const snippet = readSnippet(song);
-          
-          referenceSection += `[${song.title}${song.author ? ` by ${song.author}` : ""}]\n`;
-          referenceSection += `Genres: ${song.genres.join(", ") || "none"}\n`;
-          referenceSection += `Moods: ${song.moods.join(", ") || "none"}\n`;
-          referenceSection += `Techniques: ${song.techniques.slice(0, 3).join(", ") || "none"}\n`;
+
+          referenceSection += `[${song.title}${song.author ? ` by ${song.author}` : ''}]\n`;
+          referenceSection += `Genres: ${song.genres.join(', ') || 'none'}\n`;
+          referenceSection += `Moods: ${song.moods.join(', ') || 'none'}\n`;
+          referenceSection += `Techniques: ${song.techniques.slice(0, 3).join(', ') || 'none'}\n`;
           if (song.bpm) {
             referenceSection += `BPM: ${song.bpm}\n`;
           }
           referenceSection += `\nSnippet:\n${snippet}\n\n`;
         }
       }
-      
-      referenceSection += "Rules:\n";
-      referenceSection += "- Do not copy more than 1-2 consecutive lines from any reference snippet\n";
-      referenceSection += "- Change melody, rhythm, and harmony — references are structural inspiration only\n";
-      referenceSection += "- Borrow arrangement patterns and effects usage, but create original musical content\n";
-      referenceSection += "\n═══════════════════════════════════════════════════════════════════\n\n";
+
+      referenceSection += 'Rules:\n';
+      referenceSection +=
+        '- Do not copy more than 1-2 consecutive lines from any reference snippet\n';
+      referenceSection +=
+        '- Change melody, rhythm, and harmony — references are structural inspiration only\n';
+      referenceSection +=
+        '- Borrow arrangement patterns and effects usage, but create original musical content\n';
+      referenceSection +=
+        '\n═══════════════════════════════════════════════════════════════════\n\n';
     }
   } catch (_error) {
     // silently fail if dataset is not available
@@ -112,11 +118,8 @@ then write:
 }
 
 // build a retry prompt that redirects to taste principles
-export function buildRetryPrompt(
-  userRequest: string,
-  issues: string[]
-): string {
-  const issueList = issues.map((i) => `- ${i}`).join("\n");
+export function buildRetryPrompt(userRequest: string, issues: string[]): string {
+  const issueList = issues.map((i) => `- ${i}`).join('\n');
 
   return `${userRequest}
 

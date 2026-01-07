@@ -78,7 +78,9 @@ export function validatePreset(preset: unknown): preset is Preset {
 }
 
 // Create preset from partial data
-export function createPreset(data: Partial<Preset> & { name: string; strudelCode: string }): Preset {
+export function createPreset(
+  data: Partial<Preset> & { name: string; strudelCode: string }
+): Preset {
   const now = Date.now();
   return {
     id: data.id || generatePresetId(),
@@ -98,17 +100,17 @@ export function createPreset(data: Partial<Preset> & { name: string; strudelCode
 }
 
 // Apply parameter values to preset code
-export function applyPresetParams(
-  preset: Preset,
-  values: Record<string, number | string>
-): string {
+export function applyPresetParams(preset: Preset, values: Record<string, number | string>): string {
   let code = preset.strudelCode;
 
   // Replace placeholders with values
   for (const param of preset.params) {
     const value = values[param.id] ?? preset.defaultValues[param.id] ?? param.default;
     const placeholder = `$${param.id.toUpperCase()}`;
-    code = code.replace(new RegExp(placeholder.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), String(value));
+    code = code.replace(
+      new RegExp(placeholder.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'),
+      String(value)
+    );
   }
 
   return code;

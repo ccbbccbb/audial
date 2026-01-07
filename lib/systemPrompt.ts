@@ -4,18 +4,18 @@
 // now with musical taste framework - feeling first, technique second
 // uses dataset-aware master system prompt with 18 strategies and 20 song exemplars
 
-import { CLAUDE_STRUDEL_SPEC_MIN } from "./ai/claudeStrudelSpec";
+import { CLAUDE_STRUDEL_SPEC_MIN } from './ai/claudeStrudelSpec';
 import {
   MUSIC_THEORY_FUNDAMENTALS,
   MUSICAL_TASTE_FRAMEWORK,
   STRUDEL_TASTE_GUIDELINES,
-} from "./ai/musicalTaste";
+} from './ai/musicalTaste';
 
 // load master system prompt from dataset distillation
 // Dataset has been removed - returns empty string
 function loadMasterSystemPrompt(): string {
   // Dataset has been removed - return empty string gracefully
-  return "";
+  return '';
 }
 
 export function buildSystemPrompt(): string {

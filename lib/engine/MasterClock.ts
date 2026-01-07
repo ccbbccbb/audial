@@ -1,4 +1,4 @@
-import { QuantizeMode } from './types';
+import type { QuantizeMode } from './types';
 
 export type BeatCallback = (beat: number, bar: number) => void;
 
@@ -169,7 +169,9 @@ export class MasterClock {
     if (beat !== this.lastBeat || bar !== this.lastBar) {
       this.lastBeat = beat;
       this.lastBar = bar;
-      this.beatCallbacks.forEach(cb => cb(beat, bar));
+      Array.from(this.beatCallbacks).forEach((cb) => {
+        cb(beat, bar);
+      });
     }
 
     this.animationFrameId = requestAnimationFrame(this.tick);

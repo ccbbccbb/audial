@@ -2,17 +2,14 @@
  * Slicer - Grid and transient-based audio slicing
  */
 
-import { SampleSlice, LoadedSample } from './SampleManager';
+import type { LoadedSample, SampleSlice } from './SampleManager';
 
 export type GridDivision = 2 | 4 | 8 | 16 | 32;
 
 /**
  * Slice sample into equal grid divisions
  */
-export function gridSlice(
-  sample: LoadedSample,
-  divisions: GridDivision
-): SampleSlice[] {
+export function gridSlice(_sample: LoadedSample, divisions: GridDivision): SampleSlice[] {
   const slices: SampleSlice[] = [];
   const sliceLength = 1 / divisions;
 
@@ -81,10 +78,7 @@ export function detectTransients(
 
   for (let i = 0; i < onsetIndices.length; i++) {
     const start = onsetIndices[i] / totalSamples;
-    const end =
-      i < onsetIndices.length - 1
-        ? onsetIndices[i + 1] / totalSamples
-        : 1;
+    const end = i < onsetIndices.length - 1 ? onsetIndices[i + 1] / totalSamples : 1;
 
     slices.push({
       index: i,
@@ -292,19 +286,12 @@ export function adjustSlice(
  * Remove a slice
  */
 export function removeSlice(slices: SampleSlice[], sliceIndex: number): SampleSlice[] {
-  return slices
-    .filter((_, i) => i !== sliceIndex)
-    .map((slice, i) => ({ ...slice, index: i }));
+  return slices.filter((_, i) => i !== sliceIndex).map((slice, i) => ({ ...slice, index: i }));
 }
 
 /**
  * Generate Strudel pattern from slices
  */
-export function slicesToStrudelPattern(
-  slices: SampleSlice[],
-  sampleVarName: string
-): string {
-  return slices
-    .map((_, i) => `${sampleVarName}:${i}`)
-    .join(' ');
+export function slicesToStrudelPattern(slices: SampleSlice[], sampleVarName: string): string {
+  return slices.map((_, i) => `${sampleVarName}:${i}`).join(' ');
 }

@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { TrackId } from "@/lib/engine/types";
-import { useMultiTrackStore, selectActiveMobileTrack } from "@/lib/store/useMultiTrackStore";
-import TrackCell from "./TrackCell";
+import type { TrackId } from '@/lib/engine/types';
+import { selectActiveMobileTrack, useMultiTrackStore } from '@/lib/store/useMultiTrackStore';
+import TrackCell from './TrackCell';
 
 interface QuadrantGridProps {
   isMobile?: boolean;
@@ -19,16 +19,17 @@ export default function QuadrantGrid({ isMobile = false }: QuadrantGridProps) {
     return (
       <div className="flex flex-col h-full min-h-0">
         {/* Tab bar */}
-        <div className="flex border-b" style={{ borderColor: "var(--border)" }}>
+        <div className="flex border-b" style={{ borderColor: 'var(--border)' }}>
           {trackIds.map((id) => (
             <button
               key={id}
               onClick={() => setActiveMobileTrack(id)}
               className="flex-1 py-2 text-xs font-medium transition-all"
               style={{
-                background: activeMobileTrack === id ? "var(--surface)" : "transparent",
-                color: activeMobileTrack === id ? "var(--accent)" : "var(--text-alt)",
-                borderBottom: activeMobileTrack === id ? "2px solid var(--accent)" : "2px solid transparent",
+                background: activeMobileTrack === id ? 'var(--surface)' : 'transparent',
+                color: activeMobileTrack === id ? 'var(--accent)' : 'var(--text-alt)',
+                borderBottom:
+                  activeMobileTrack === id ? '2px solid var(--accent)' : '2px solid transparent',
               }}
             >
               T{id}

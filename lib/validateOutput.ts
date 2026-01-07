@@ -32,10 +32,10 @@ function countVoices(code: string): number {
 
 // count non-empty, non-comment lines
 function countLines(code: string): number {
-  const lines = code.split("\n");
+  const lines = code.split('\n');
   return lines.filter((line) => {
     const trimmed = line.trim();
-    return trimmed.length > 0 && !trimmed.startsWith("//");
+    return trimmed.length > 0 && !trimmed.startsWith('//');
   }).length;
 }
 
@@ -65,9 +65,7 @@ function countRandomUsage(code: string): number {
   if (perlinMatches) count += perlinMatches.length;
 
   // count sometimesBy/rarely/etc (probability-based randomness)
-  const probMatches = code.match(
-    /\.(sometimesBy|sometimes|rarely|almostNever|almostAlways)\s*\(/g
-  );
+  const probMatches = code.match(/\.(sometimesBy|sometimes|rarely|almostNever|almostAlways)\s*\(/g);
   if (probMatches) count += probMatches.length;
 
   return count;
@@ -79,7 +77,7 @@ function hasExtremeEffects(code: string): boolean {
   const feedbackMatch = code.match(/\.delayfeedback\s*\(\s*([\d.]+)/g);
   if (feedbackMatch) {
     for (const match of feedbackMatch) {
-      const value = parseFloat(match.replace(/\.delayfeedback\s*\(\s*/, ""));
+      const value = parseFloat(match.replace(/\.delayfeedback\s*\(\s*/, ''));
       if (value > 0.5) return true;
     }
   }
@@ -88,7 +86,7 @@ function hasExtremeEffects(code: string): boolean {
   const roomMatch = code.match(/\.room\s*\(\s*([\d.]+)/g);
   if (roomMatch) {
     for (const match of roomMatch) {
-      const value = parseFloat(match.replace(/\.room\s*\(\s*/, ""));
+      const value = parseFloat(match.replace(/\.room\s*\(\s*/, ''));
       if (value > 0.8) return true;
     }
   }
@@ -135,26 +133,26 @@ function getSyntaxIssue(code: string): string | null {
 
 // estimate effects per voice (rough check)
 function checkEffectsDensity(code: string): boolean {
-  const lines = code.split("\n");
+  const lines = code.split('\n');
   for (const line of lines) {
-    if (line.includes("$:")) {
+    if (line.includes('$:')) {
       // count effect methods on this line
       const effectMethods = [
-        ".lpf",
-        ".hpf",
-        ".delay",
-        ".delaytime",
-        ".delayfeedback",
-        ".room",
-        ".size",
-        ".crush",
-        ".coarse",
-        ".shape",
-        ".vowel",
+        '.lpf',
+        '.hpf',
+        '.delay',
+        '.delaytime',
+        '.delayfeedback',
+        '.room',
+        '.size',
+        '.crush',
+        '.coarse',
+        '.shape',
+        '.vowel',
       ];
       let effectCount = 0;
       for (const effect of effectMethods) {
-        const matches = line.match(new RegExp("\\" + effect.replace(".", "\\."), "g"));
+        const matches = line.match(new RegExp(`\\${effect.replace('.', '\\.')}`, 'g'));
         if (matches) effectCount += matches.length;
       }
       // more than 5 effects on a single voice line is too much
@@ -174,32 +172,28 @@ export function validateStrudelCode(
   // check voice count - too many voices creates chaos
   const voiceCount = countVoices(code);
   if (voiceCount > cfg.maxVoices) {
-    issues.push(
-      `too many voices (${voiceCount}/${cfg.maxVoices} max) - simplify to fewer tracks`
-    );
+    issues.push(`too many voices (${voiceCount}/${cfg.maxVoices} max) - simplify to fewer tracks`);
   }
 
   // check line count - absurdly large code is a red flag
   const lineCount = countLines(code);
   if (lineCount > cfg.maxLines) {
-    issues.push(
-      `code too long (${lineCount}/${cfg.maxLines} lines max) - simplify`
-    );
+    issues.push(`code too long (${lineCount}/${cfg.maxLines} lines max) - simplify`);
   }
 
   // must have at least some code
   if (lineCount < 5) {
-    issues.push("code too short - add more content");
+    issues.push('code too short - add more content');
   }
 
   // check setcpm
   if (cfg.requireSetcpm && !hasSetcpm(code)) {
-    issues.push("missing setcpm() - set tempo at the start");
+    issues.push('missing setcpm() - set tempo at the start');
   }
 
   // check forbidden samples
   if (cfg.rejectLocalhost && hasForbiddenSamples(code)) {
-    issues.push("uses external/localhost samples - only use built-in samples");
+    issues.push('uses external/localhost samples - only use built-in samples');
   }
 
   // check randomness - too much creates unpredictable chaos
@@ -212,9 +206,7 @@ export function validateStrudelCode(
 
   // check for extreme effects
   if (hasExtremeEffects(code)) {
-    issues.push(
-      "extreme effect values detected - reduce delay feedback and reverb"
-    );
+    issues.push('extreme effect values detected - reduce delay feedback and reverb');
   }
 
   // check for syntax issues
@@ -225,7 +217,7 @@ export function validateStrudelCode(
 
   // check effects density
   if (checkEffectsDensity(code)) {
-    issues.push("too many effects on a single voice - simplify effect chains");
+    issues.push('too many effects on a single voice - simplify effect chains');
   }
 
   return {

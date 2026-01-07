@@ -1,7 +1,7 @@
 // session store for song generation
 // manages song sessions, versions, and chat history with localstorage persistence
 
-export type GenerationMode = "new" | "edit";
+export type GenerationMode = 'new' | 'edit';
 
 export interface SongVersion {
   id: string;
@@ -11,7 +11,7 @@ export interface SongVersion {
 }
 
 export interface ChatMessage {
-  role: "user" | "assistant";
+  role: 'user' | 'assistant';
   content: string;
   createdAt: number;
   code?: string;
@@ -32,7 +32,7 @@ export interface SessionState {
   previousSessions: SongSession[];
 }
 
-const STORAGE_KEY = "audial_session_state";
+const STORAGE_KEY = 'audial_session_state';
 const MAX_PREVIOUS_SESSIONS = 10;
 
 // generate a unique session id
@@ -68,8 +68,8 @@ $: note("g5 ~ ~ bb5 ~ ~ d6 ~").s("sine").gain(0.2).delay(0.3)
 
 // load state from localstorage
 function loadState(): SessionState {
-  if (typeof window === "undefined") {
-    return { currentSession: null, mode: "edit", previousSessions: [] };
+  if (typeof window === 'undefined') {
+    return { currentSession: null, mode: 'edit', previousSessions: [] };
   }
 
   try {
@@ -77,23 +77,23 @@ function loadState(): SessionState {
     if (stored) {
       const parsed = JSON.parse(stored) as SessionState;
       // always default to edit mode
-      return { ...parsed, mode: "edit" };
+      return { ...parsed, mode: 'edit' };
     }
   } catch (err) {
-    console.warn("[sessionstore] failed to load state:", err);
+    console.warn('[sessionstore] failed to load state:', err);
   }
 
-  return { currentSession: null, mode: "edit", previousSessions: [] };
+  return { currentSession: null, mode: 'edit', previousSessions: [] };
 }
 
 // save state to localstorage
 function saveState(state: SessionState): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === 'undefined') return;
 
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (err) {
-    console.warn("[sessionstore] failed to save state:", err);
+    console.warn('[sessionstore] failed to save state:', err);
   }
 }
 
@@ -115,7 +115,9 @@ class SessionStore {
   // notify all listeners
   private notify(): void {
     saveState(this.state);
-    this.listeners.forEach((listener) => listener());
+    Array.from(this.listeners).forEach((listener) => {
+      listener();
+    });
   }
 
   // get current state
@@ -147,7 +149,7 @@ class SessionStore {
     this.state = {
       ...this.state,
       currentSession: newSession,
-      mode: "new",
+      mode: 'new',
     };
 
     this.notify();
@@ -166,7 +168,7 @@ class SessionStore {
   appendUserMessage(text: string): ChatMessage {
     const session = this.ensureSession();
     const message: ChatMessage = {
-      role: "user",
+      role: 'user',
       content: text,
       createdAt: Date.now(),
     };
@@ -184,7 +186,7 @@ class SessionStore {
   appendAssistantMessage(text: string, code?: string): ChatMessage {
     const session = this.ensureSession();
     const message: ChatMessage = {
-      role: "assistant",
+      role: 'assistant',
       content: text,
       createdAt: Date.now(),
       code,
@@ -205,12 +207,10 @@ class SessionStore {
     if (!session || session.chat.length === 0) return;
 
     const lastMsg = session.chat[session.chat.length - 1];
-    if (lastMsg.role !== "assistant") return;
+    if (lastMsg.role !== 'assistant') return;
 
     session.chat = session.chat.map((msg, i) =>
-      i === session.chat.length - 1
-        ? { ...msg, content: text, code }
-        : msg
+      i === session.chat.length - 1 ? { ...msg, content: text, code } : msg
     );
     session.updatedAt = Date.now();
 
@@ -265,7 +265,6 @@ class SessionStore {
     this.state = { ...this.state, currentSession: { ...session } };
     this.notify();
   }
-
 }
 
 // singleton instance
@@ -279,4 +278,3 @@ export function getSessionStore(): SessionStore {
 }
 
 export { DEFAULT_CODE };
-

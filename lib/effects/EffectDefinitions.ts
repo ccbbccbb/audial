@@ -10,7 +10,13 @@
  * - toStrudel: Function to generate Strudel code
  */
 
-export type EffectCategory = 'filter' | 'dynamics' | 'modulation' | 'time' | 'distortion' | 'utility';
+export type EffectCategory =
+  | 'filter'
+  | 'dynamics'
+  | 'modulation'
+  | 'time'
+  | 'distortion'
+  | 'utility';
 
 export interface EffectParam {
   id: string;
@@ -48,7 +54,8 @@ export const lowpassFilter: EffectDefinition = {
     { id: 'cutoff', name: 'Cutoff', min: 100, max: 10000, default: 2000, step: 10, unit: 'Hz' },
     { id: 'resonance', name: 'Resonance', min: 0, max: 50, default: 0, step: 1, unit: 'Q' },
   ],
-  toStrudel: (values) => `.lpf(${values.cutoff}${values.resonance > 0 ? `, ${values.resonance}` : ''})`,
+  toStrudel: (values) =>
+    `.lpf(${values.cutoff}${values.resonance > 0 ? `, ${values.resonance}` : ''})`,
 };
 
 export const highpassFilter: EffectDefinition = {
@@ -60,7 +67,8 @@ export const highpassFilter: EffectDefinition = {
     { id: 'cutoff', name: 'Cutoff', min: 20, max: 5000, default: 200, step: 10, unit: 'Hz' },
     { id: 'resonance', name: 'Resonance', min: 0, max: 50, default: 0, step: 1, unit: 'Q' },
   ],
-  toStrudel: (values) => `.hpf(${values.cutoff}${values.resonance > 0 ? `, ${values.resonance}` : ''})`,
+  toStrudel: (values) =>
+    `.hpf(${values.cutoff}${values.resonance > 0 ? `, ${values.resonance}` : ''})`,
 };
 
 export const bandpassFilter: EffectDefinition = {
@@ -87,7 +95,8 @@ export const compressor: EffectDefinition = {
     { id: 'attack', name: 'Attack', min: 0.001, max: 0.5, default: 0.01, step: 0.001, unit: 's' },
     { id: 'release', name: 'Release', min: 0.01, max: 1, default: 0.1, step: 0.01, unit: 's' },
   ],
-  toStrudel: (values) => `.compress(${values.threshold}, ${values.ratio}, ${values.attack}, ${values.release})`,
+  toStrudel: (values) =>
+    `.compress(${values.threshold}, ${values.ratio}, ${values.attack}, ${values.release})`,
 };
 
 export const limiter: EffectDefinition = {
@@ -184,9 +193,7 @@ export const distortion: EffectDefinition = {
   name: 'Distortion',
   category: 'distortion',
   description: 'Harmonic distortion',
-  params: [
-    { id: 'amount', name: 'Amount', min: 0, max: 10, default: 2, step: 0.1 },
-  ],
+  params: [{ id: 'amount', name: 'Amount', min: 0, max: 10, default: 2, step: 0.1 }],
   toStrudel: (values) => `.distort(${values.amount})`,
 };
 
@@ -195,9 +202,7 @@ export const bitcrusher: EffectDefinition = {
   name: 'Bit Crusher',
   category: 'distortion',
   description: 'Reduces bit depth',
-  params: [
-    { id: 'bits', name: 'Bits', min: 1, max: 16, default: 8, step: 1 },
-  ],
+  params: [{ id: 'bits', name: 'Bits', min: 1, max: 16, default: 8, step: 1 }],
   toStrudel: (values) => `.crush(${values.bits})`,
 };
 
@@ -207,9 +212,7 @@ export const gain: EffectDefinition = {
   name: 'Gain',
   category: 'utility',
   description: 'Volume adjustment',
-  params: [
-    { id: 'level', name: 'Level', min: 0, max: 2, default: 1, step: 0.01 },
-  ],
+  params: [{ id: 'level', name: 'Level', min: 0, max: 2, default: 1, step: 0.01 }],
   toStrudel: (values) => `.gain(${values.level})`,
 };
 
@@ -218,9 +221,7 @@ export const pan: EffectDefinition = {
   name: 'Pan',
   category: 'utility',
   description: 'Stereo positioning',
-  params: [
-    { id: 'position', name: 'Position', min: -1, max: 1, default: 0, step: 0.01 },
-  ],
+  params: [{ id: 'position', name: 'Position', min: -1, max: 1, default: 0, step: 0.01 }],
   toStrudel: (values) => `.pan(${values.position})`,
 };
 

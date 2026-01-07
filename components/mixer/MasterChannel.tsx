@@ -1,8 +1,13 @@
-"use client";
+'use client';
 
-import { useMultiTrackStore, selectMaster, selectMasterVolume, selectHasPlayingTracks } from "@/lib/store/useMultiTrackStore";
-import VolumeSlider from "./VolumeSlider";
-import BeatIndicator from "../clock/BeatIndicator";
+import {
+  selectHasPlayingTracks,
+  selectMaster,
+  selectMasterVolume,
+  useMultiTrackStore,
+} from '@/lib/store/useMultiTrackStore';
+import BeatIndicator from '../clock/BeatIndicator';
+import VolumeSlider from './VolumeSlider';
 
 interface MasterChannelProps {
   compact?: boolean;
@@ -18,7 +23,7 @@ export default function MasterChannel({ compact = false }: MasterChannelProps) {
   if (compact) {
     return (
       <div className="flex flex-col items-center gap-1 p-2">
-        <span className="text-[10px] font-medium" style={{ color: "var(--accent)" }}>
+        <span className="text-[10px] font-medium" style={{ color: 'var(--accent)' }}>
           MST
         </span>
         <VolumeSlider
@@ -35,12 +40,12 @@ export default function MasterChannel({ compact = false }: MasterChannelProps) {
     <div
       className="flex flex-col items-center gap-2 p-2 rounded"
       style={{
-        background: hasPlayingTracks ? "rgba(255, 0, 89, 0.05)" : "transparent",
-        border: `1px solid ${hasPlayingTracks ? "var(--accent)" : "var(--border)"}`,
+        background: hasPlayingTracks ? 'rgba(255, 0, 89, 0.05)' : 'transparent',
+        border: `1px solid ${hasPlayingTracks ? 'var(--accent)' : 'var(--border)'}`,
       }}
     >
       {/* Label */}
-      <span className="text-xs font-bold" style={{ color: "var(--accent)" }}>
+      <span className="text-xs font-bold" style={{ color: 'var(--accent)' }}>
         MASTER
       </span>
 
@@ -49,23 +54,23 @@ export default function MasterChannel({ compact = false }: MasterChannelProps) {
         <button
           onClick={() => setMasterBpm(master.bpm - 1)}
           className="w-5 h-5 text-xs rounded"
-          style={{ color: "var(--text-alt)", border: "1px solid var(--border)" }}
+          style={{ color: 'var(--text-alt)', border: '1px solid var(--border)' }}
         >
           -
         </button>
         <input
           type="number"
           value={master.bpm}
-          onChange={(e) => setMasterBpm(parseInt(e.target.value) || 120)}
+          onChange={(e) => setMasterBpm(parseInt(e.target.value, 10) || 120)}
           className="w-12 text-center text-xs font-mono bg-transparent border rounded outline-none"
-          style={{ borderColor: "var(--border)", color: "var(--accent)" }}
+          style={{ borderColor: 'var(--border)', color: 'var(--accent)' }}
           min={20}
           max={300}
         />
         <button
           onClick={() => setMasterBpm(master.bpm + 1)}
           className="w-5 h-5 text-xs rounded"
-          style={{ color: "var(--text-alt)", border: "1px solid var(--border)" }}
+          style={{ color: 'var(--text-alt)', border: '1px solid var(--border)' }}
         >
           +
         </button>

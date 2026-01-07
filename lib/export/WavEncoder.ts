@@ -11,10 +11,7 @@ export interface WavEncoderOptions {
 /**
  * Encode AudioBuffer to WAV Blob
  */
-export function encodeWav(
-  audioBuffer: AudioBuffer,
-  options: WavEncoderOptions = {}
-): Blob {
+export function encodeWav(audioBuffer: AudioBuffer, options: WavEncoderOptions = {}): Blob {
   const {
     sampleRate = audioBuffer.sampleRate,
     bitDepth = 16,
@@ -89,12 +86,7 @@ function writeString(view: DataView, offset: number, str: string): void {
 /**
  * Write sample to DataView based on bit depth
  */
-function writeSample(
-  view: DataView,
-  offset: number,
-  sample: number,
-  bitDepth: number
-): void {
+function writeSample(view: DataView, offset: number, sample: number, bitDepth: number): void {
   switch (bitDepth) {
     case 8:
       // 8-bit unsigned
@@ -104,13 +96,14 @@ function writeSample(
       // 16-bit signed
       view.setInt16(offset, Math.floor(sample * 32767), true);
       break;
-    case 24:
+    case 24: {
       // 24-bit signed (stored in 3 bytes)
       const val24 = Math.floor(sample * 8388607);
       view.setUint8(offset, val24 & 0xff);
       view.setUint8(offset + 1, (val24 >> 8) & 0xff);
       view.setUint8(offset + 2, (val24 >> 16) & 0xff);
       break;
+    }
     case 32:
       // 32-bit float
       view.setFloat32(offset, sample, true);
@@ -134,11 +127,7 @@ function resampleBuffer(buffer: AudioBuffer, targetSampleRate: number): AudioBuf
   const newLength = Math.floor(buffer.length / ratio);
 
   // Create offline context for resampling
-  const offlineCtx = new OfflineAudioContext(
-    buffer.numberOfChannels,
-    newLength,
-    targetSampleRate
-  );
+  const offlineCtx = new OfflineAudioContext(buffer.numberOfChannels, newLength, targetSampleRate);
 
   const source = offlineCtx.createBufferSource();
   source.buffer = buffer;
@@ -175,10 +164,7 @@ function resampleBuffer(buffer: AudioBuffer, targetSampleRate: number): AudioBuf
 /**
  * Merge multiple AudioBuffers (for stem mixing)
  */
-export function mergeBuffers(
-  buffers: AudioBuffer[],
-  volumes?: number[]
-): AudioBuffer | null {
+export function mergeBuffers(buffers: AudioBuffer[], volumes?: number[]): AudioBuffer | null {
   if (buffers.length === 0) return null;
 
   const maxLength = Math.max(...buffers.map((b) => b.length));

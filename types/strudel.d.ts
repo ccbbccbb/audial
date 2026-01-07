@@ -1,4 +1,4 @@
-declare module "@strudel/codemirror" {
+declare module '@strudel/codemirror' {
   export class StrudelMirror {
     constructor(options: {
       defaultOutput: any;
@@ -23,16 +23,24 @@ declare module "@strudel/codemirror" {
   }
 }
 
-declare module "@strudel/transpiler" {
+declare module '@strudel/transpiler' {
   export const transpiler: any;
 }
 
-declare module "@strudel/webaudio" {
+declare module '@strudel/webaudio' {
   export function getAudioContext(): AudioContext;
   export function webaudioOutput(options: any): any;
-  export function initAudioOnFirstClick(options?: { maxPolyphony?: number; audioDeviceName?: string; multiChannelOrbits?: boolean }): Promise<void>;
+  export function initAudioOnFirstClick(options?: {
+    maxPolyphony?: number;
+    audioDeviceName?: string;
+    multiChannelOrbits?: boolean;
+  }): Promise<void>;
   export function registerSynthSounds(): Promise<void>;
-  export function samples(sampleMap: string | Record<string, any>, baseUrl?: string, options?: any): Promise<void>;
+  export function samples(
+    sampleMap: string | Record<string, any>,
+    baseUrl?: string,
+    options?: any
+  ): Promise<void>;
   export function renderPatternAudio(
     pattern: any,
     cps: number,
@@ -43,10 +51,14 @@ declare module "@strudel/webaudio" {
     multiChannelOrbits: boolean,
     downloadName?: string
   ): Promise<void>;
-  export function initAudio(options?: { maxPolyphony?: number; audioDeviceName?: string; multiChannelOrbits?: boolean }): Promise<void>;
+  export function initAudio(options?: {
+    maxPolyphony?: number;
+    audioDeviceName?: string;
+    multiChannelOrbits?: boolean;
+  }): Promise<void>;
 }
 
-declare module "@strudel/core" {
+declare module '@strudel/core' {
   export function evalScope(...modules: Promise<any>[]): Promise<void>;
   export const silence: any;
   export class Pattern {
@@ -54,21 +66,21 @@ declare module "@strudel/core" {
   }
 }
 
-declare module "@strudel/soundfonts" {
+declare module '@strudel/soundfonts' {
   export function registerSoundfonts(): Promise<void>;
 }
 
-declare module "@strudel/draw" {
+declare module '@strudel/draw' {
   const draw: any;
   export = draw;
 }
 
-declare module "@strudel/mini" {
+declare module '@strudel/mini' {
   const mini: any;
   export = mini;
 }
 
-declare module "@strudel/tonal" {
+declare module '@strudel/tonal' {
   const tonal: any;
   export = tonal;
 }

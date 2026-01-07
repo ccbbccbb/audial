@@ -1,9 +1,9 @@
 /**
- * Musical Taste Framework 
- * 
+ * Musical Taste Framework
+ *
  * This module teaches Claude how humans experience music emotionally,
  * and maps those feelings to concrete musical decisions.
- * 
+ *
  * Core principle: feeling first, technique second.
  * Music is not about notes — it's about what the listener feels in their body.
  */
@@ -349,4 +349,3 @@ BETTER — clear intention, room to breathe:
 $: note("<[c3,eb3,g3] [f3,ab3,c4]>").s("sawtooth")
     .lpf(600).gain(0.35).slow(4).room(0.3)
 `;
-

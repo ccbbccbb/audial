@@ -1,19 +1,19 @@
-"use client";
+'use client';
 
-import { useState, useRef, useEffect, useCallback, useMemo } from "react";
-import type { StrudelAdapter, StrudelError } from "./StrudelHost";
-import { DEFAULT_CODE } from "@/lib/sessionStore";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { DEFAULT_CODE } from '@/lib/sessionStore';
+import type { StrudelAdapter, StrudelError } from './StrudelHost';
 
 // format strudel errors for display with line info
 function formatStrudelError(err: unknown): string {
-  if (!err) return "unknown error";
+  if (!err) return 'unknown error';
 
-  let message = "";
+  let message = '';
 
   // check if it's a strudel error with line info
-  if (err && typeof err === "object" && "line" in err) {
+  if (err && typeof err === 'object' && 'line' in err) {
     const se = err as StrudelError;
-    message = se.message || "strudel error";
+    message = se.message || 'strudel error';
   } else if (err instanceof Error) {
     message = err.message;
   } else {
@@ -21,14 +21,14 @@ function formatStrudelError(err: unknown): string {
   }
 
   // Clean up the error message for better readability
-  if (message.includes("[mini] parse error")) {
+  if (message.includes('[mini] parse error')) {
     const match = message.match(/\[mini\] parse error at line (\d+): (.+)/);
     if (match) {
       return `parse error at line ${match[1]}: ${match[2]}`;
     }
   }
 
-  message = message.replace(/^strudel error: /i, "");
+  message = message.replace(/^strudel error: /i, '');
   return message;
 }
 
@@ -52,12 +52,12 @@ interface ClaudePanelProps {
 
 // quick action presets
 const QUICK_ACTIONS = [
-  { label: "darker", prompt: "make it darker and moodier" },
-  { label: "+drums", prompt: "add more interesting drums" },
-  { label: "faster", prompt: "increase the tempo and energy" },
-  { label: "slower", prompt: "slow it down, more ambient" },
-  { label: "+bass", prompt: "add a heavier bassline" },
-  { label: "minimal", prompt: "strip it down to essentials" },
+  { label: 'darker', prompt: 'make it darker and moodier' },
+  { label: '+drums', prompt: 'add more interesting drums' },
+  { label: 'faster', prompt: 'increase the tempo and energy' },
+  { label: 'slower', prompt: 'slow it down, more ambient' },
+  { label: '+bass', prompt: 'add a heavier bassline' },
+  { label: 'minimal', prompt: 'strip it down to essentials' },
 ];
 
 export default function ClaudePanel({
@@ -67,24 +67,26 @@ export default function ClaudePanel({
   currentFile,
   currentLiveEditingId,
 }: ClaudePanelProps) {
-  const [prompt, setPrompt] = useState("");
+  const [prompt, setPrompt] = useState('');
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [logs, setLogs] = useState<Array<{ type: "prompt" | "save" | "info"; text: string; timestamp: number }>>([]);
+  const [logs, setLogs] = useState<
+    Array<{ type: 'prompt' | 'save' | 'info'; text: string; timestamp: number }>
+  >([]);
   const logContainerRef = useRef<HTMLDivElement>(null);
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastSavedCodeRef = useRef<string>("");
+  const lastSavedCodeRef = useRef<string>('');
 
   // Add log entry
-  const addLog = useCallback((type: "prompt" | "save" | "info", text: string) => {
+  const addLog = useCallback((type: 'prompt' | 'save' | 'info', text: string) => {
     setLogs((prev) => [...prev.slice(-50), { type, text, timestamp: Date.now() }]);
   }, []);
 
   // Save code to API
   const saveCode = useCallback(
-    async (code: string, promptText: string = "") => {
+    async (code: string, promptText: string = '') => {
       if (!code || code === DEFAULT_CODE) return;
       if (code === lastSavedCodeRef.current) return;
 
@@ -92,33 +94,33 @@ export default function ClaudePanel({
       try {
         // If we have a live editing file, update it
         if (currentLiveEditingId) {
-          await fetch("/api/generations", {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
+          await fetch('/api/generations', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               id: currentLiveEditingId,
               code,
             }),
           });
-          addLog("save", `Updated: ${currentFile?.filename || "live file"}`);
+          addLog('save', `Updated: ${currentFile?.filename || 'live file'}`);
         } else {
           // Create a new file
-          const res = await fetch("/api/generations", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
+          const res = await fetch('/api/generations', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               code,
-              prompt: promptText || "Manual edit",
+              prompt: promptText || 'Manual edit',
             }),
           });
           if (res.ok) {
             const data = await res.json();
-            addLog("save", `Saved: ${data.filename}`);
+            addLog('save', `Saved: ${data.filename}`);
           }
         }
         lastSavedCodeRef.current = code;
       } catch (err) {
-        console.error("Failed to save:", err);
+        console.error('Failed to save:', err);
       } finally {
         setIsSaving(false);
       }
@@ -158,23 +160,24 @@ export default function ClaudePanel({
   const handleCopyPrompt = useCallback(async () => {
     if (!prompt.trim()) return;
 
-    const currentCode = strudelAdapter?.getCode() || "";
-    const fullPrompt = currentCode && currentCode !== DEFAULT_CODE
-      ? `Here is my current Strudel music code:\n\n\`\`\`javascript\n${currentCode}\n\`\`\`\n\nPlease modify it: ${prompt}`
-      : `Please write Strudel music code for: ${prompt}`;
+    const currentCode = strudelAdapter?.getCode() || '';
+    const fullPrompt =
+      currentCode && currentCode !== DEFAULT_CODE
+        ? `Here is my current Strudel music code:\n\n\`\`\`javascript\n${currentCode}\n\`\`\`\n\nPlease modify it: ${prompt}`
+        : `Please write Strudel music code for: ${prompt}`;
 
     try {
       await navigator.clipboard.writeText(fullPrompt);
-      addLog("prompt", prompt);
-      showToast?.("Prompt copied! Paste it in Claude Code");
-      setPrompt("");
+      addLog('prompt', prompt);
+      showToast?.('Prompt copied! Paste it in Claude Code');
+      setPrompt('');
     } catch {
-      showToast?.("Failed to copy to clipboard");
+      showToast?.('Failed to copy to clipboard');
     }
   }, [prompt, strudelAdapter, showToast, addLog]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleCopyPrompt();
     }
@@ -220,11 +223,11 @@ export default function ClaudePanel({
     if (!strudelAdapter) return;
     const code = strudelAdapter.getCode();
     if (!code || code === DEFAULT_CODE) {
-      showToast?.("Nothing to save");
+      showToast?.('Nothing to save');
       return;
     }
-    await saveCode(code, prompt || "Manual save");
-    showToast?.("Saved!");
+    await saveCode(code, prompt || 'Manual save');
+    showToast?.('Saved!');
   }, [strudelAdapter, prompt, saveCode, showToast]);
 
   // Clear and start fresh
@@ -234,9 +237,9 @@ export default function ClaudePanel({
     setIsPlaying(false);
     strudelAdapter.setCode(DEFAULT_CODE);
     setError(null);
-    lastSavedCodeRef.current = "";
-    addLog("info", "Started fresh session");
-    setStatus("started fresh");
+    lastSavedCodeRef.current = '';
+    addLog('info', 'Started fresh session');
+    setStatus('started fresh');
     setTimeout(() => setStatus(null), 1500);
   }, [strudelAdapter, addLog]);
 
@@ -245,28 +248,28 @@ export default function ClaudePanel({
     if (logContainerRef.current) {
       logContainerRef.current.scrollTop = logContainerRef.current.scrollHeight;
     }
-  }, [logs]);
+  }, []);
 
   const formatTime = (timestamp: number) => {
-    return new Date(timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    return new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
 
   return (
     <div
       className="flex flex-col h-full min-h-0 min-w-0"
-      style={{ fontSize: "var(--panel-font-size)" }}
+      style={{ fontSize: 'var(--panel-font-size)' }}
     >
       {/* Header with mode indicator */}
       <div
         className="flex-shrink-0 px-3 md:px-4 py-2 flex items-center justify-between"
-        style={{ borderBottom: "1px solid var(--border)" }}
+        style={{ borderBottom: '1px solid var(--border)' }}
       >
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium" style={{ color: "var(--text-alt)" }}>
+          <span className="text-sm font-medium" style={{ color: 'var(--text-alt)' }}>
             Claude Code Mode
           </span>
           {isSaving && (
-            <span className="text-xs" style={{ color: "var(--text-alt)", opacity: 0.6 }}>
+            <span className="text-xs" style={{ color: 'var(--text-alt)', opacity: 0.6 }}>
               saving...
             </span>
           )}
@@ -274,7 +277,7 @@ export default function ClaudePanel({
         {currentLiveEditingId && (
           <span
             className="text-xs px-2 py-0.5 rounded-full"
-            style={{ background: "rgba(255, 0, 89, 0.15)", color: "var(--accent)" }}
+            style={{ background: 'rgba(255, 0, 89, 0.15)', color: 'var(--accent)' }}
           >
             live editing
           </span>
@@ -284,13 +287,13 @@ export default function ClaudePanel({
       {/* Activity log */}
       <div
         ref={logContainerRef}
-        className={`flex-1 overflow-y-auto px-3 md:px-4 min-h-0 ${isMobile ? "text-sm" : ""}`}
-        style={{ paddingTop: isMobile ? "12px" : "24px", paddingBottom: isMobile ? "8px" : "16px" }}
+        className={`flex-1 overflow-y-auto px-3 md:px-4 min-h-0 ${isMobile ? 'text-sm' : ''}`}
+        style={{ paddingTop: isMobile ? '12px' : '24px', paddingBottom: isMobile ? '8px' : '16px' }}
       >
         {logs.length === 0 ? (
           <div
-            className={`text-dim text-center break-words ${isMobile ? "pt-4" : "pt-8"}`}
-            style={{ color: "var(--text-alt)", opacity: 0.6 }}
+            className={`text-dim text-center break-words ${isMobile ? 'pt-4' : 'pt-8'}`}
+            style={{ color: 'var(--text-alt)', opacity: 0.6 }}
           >
             <div className="mb-4">Use Claude Code to generate Strudel music</div>
             <div className="text-xs space-y-2" style={{ opacity: 0.8 }}>
@@ -306,18 +309,20 @@ export default function ClaudePanel({
               <div
                 key={`${log.timestamp}-${idx}`}
                 className="break-words flex items-start gap-2 text-sm"
-                style={{ color: "var(--text-alt)", opacity: 0.8 }}
+                style={{ color: 'var(--text-alt)', opacity: 0.8 }}
               >
-                <span className="text-xs opacity-50 flex-shrink-0">{formatTime(log.timestamp)}</span>
+                <span className="text-xs opacity-50 flex-shrink-0">
+                  {formatTime(log.timestamp)}
+                </span>
                 <span
                   className={`flex-shrink-0 w-1.5 h-1.5 rounded-full mt-1.5`}
                   style={{
                     background:
-                      log.type === "prompt"
-                        ? "var(--accent)"
-                        : log.type === "save"
-                        ? "#22c55e"
-                        : "var(--text-alt)",
+                      log.type === 'prompt'
+                        ? 'var(--accent)'
+                        : log.type === 'save'
+                          ? '#22c55e'
+                          : 'var(--text-alt)',
                   }}
                 />
                 <span>{log.text}</span>
@@ -335,9 +340,9 @@ export default function ClaudePanel({
             onClick={() => handleQuickAction(action.prompt)}
             className="px-2 md:px-2.5 py-0.5 md:py-1 text-xs rounded-full transition-all"
             style={{
-              color: "var(--text-alt)",
-              background: "var(--bg)",
-              border: "1px solid var(--border-right-panel)",
+              color: 'var(--text-alt)',
+              background: 'var(--bg)',
+              border: '1px solid var(--border-right-panel)',
               opacity: 0.7,
             }}
           >
@@ -351,11 +356,11 @@ export default function ClaudePanel({
         {status && !error && (
           <div
             className="text-xs flex items-center justify-center gap-2"
-            style={{ color: "var(--text-alt)", opacity: 0.6 }}
+            style={{ color: 'var(--text-alt)', opacity: 0.6 }}
           >
             <span
               className="w-1.5 h-1.5 rounded-full animate-pulse"
-              style={{ background: "var(--accent)" }}
+              style={{ background: 'var(--accent)' }}
             />
             {status}
           </div>
@@ -364,18 +369,24 @@ export default function ClaudePanel({
           <div
             className="text-xs px-2 md:px-3 py-2 md:py-2.5 rounded-md font-mono break-words relative"
             style={{
-              background: "rgba(239, 68, 68, 0.15)",
-              border: "1px solid rgba(239, 68, 68, 0.4)",
-              color: "#ef4444",
+              background: 'rgba(239, 68, 68, 0.15)',
+              border: '1px solid rgba(239, 68, 68, 0.4)',
+              color: '#ef4444',
             }}
           >
             <button
               onClick={() => setError(null)}
               className="absolute top-1 right-1 p-1 opacity-60 hover:opacity-100 transition-opacity"
-              style={{ color: "#ef4444" }}
+              style={{ color: '#ef4444' }}
               title="Dismiss error"
             >
-              <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg
+                className="w-3 h-3"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
                 <line x1="18" y1="6" x2="6" y2="18" />
                 <line x1="6" y1="6" x2="18" y2="18" />
               </svg>
@@ -389,26 +400,28 @@ export default function ClaudePanel({
       </div>
 
       {/* controls */}
-      <div className={`flex-shrink-0 flex items-center justify-center gap-2 md:gap-4 py-2 md:py-4 ${isMobile ? "px-2" : ""}`}>
+      <div
+        className={`flex-shrink-0 flex items-center justify-center gap-2 md:gap-4 py-2 md:py-4 ${isMobile ? 'px-2' : ''}`}
+      >
         {/* play/stop toggle - prominent */}
         <button
           onClick={handlePlayToggle}
           className="play-button rounded-xl md:rounded-2xl flex items-center justify-center gap-2"
           style={{
-            minWidth: isMobile ? "80px" : "100px",
-            height: isMobile ? "56px" : "72px",
-            paddingLeft: isMobile ? "16px" : "20px",
-            paddingRight: isMobile ? "20px" : "24px",
-            background: isPlaying ? "var(--text-alt)" : "var(--surface)",
-            color: isPlaying ? "var(--surface)" : "var(--text-alt)",
-            border: isPlaying ? "none" : "1px solid var(--border-right-panel)",
-            boxShadow: "none",
-            transition: "background-color 0.2s, color 0.2s, border 0.2s, box-shadow 0.2s",
-            transform: "none",
-            WebkitTapHighlightColor: "transparent",
+            minWidth: isMobile ? '80px' : '100px',
+            height: isMobile ? '56px' : '72px',
+            paddingLeft: isMobile ? '16px' : '20px',
+            paddingRight: isMobile ? '20px' : '24px',
+            background: isPlaying ? 'var(--text-alt)' : 'var(--surface)',
+            color: isPlaying ? 'var(--surface)' : 'var(--text-alt)',
+            border: isPlaying ? 'none' : '1px solid var(--border-right-panel)',
+            boxShadow: 'none',
+            transition: 'background-color 0.2s, color 0.2s, border 0.2s, box-shadow 0.2s',
+            transform: 'none',
+            WebkitTapHighlightColor: 'transparent',
           }}
           onMouseDown={(e) => e.preventDefault()}
-          title={isPlaying ? "Stop" : "Play"}
+          title={isPlaying ? 'Stop' : 'Play'}
         >
           {isPlaying ? (
             <svg className="w-6 h-6 md:w-8 md:h-8" viewBox="0 0 24 24" fill="currentColor">
@@ -419,7 +432,7 @@ export default function ClaudePanel({
               <polygon points="8,5 19,12 8,19" />
             </svg>
           )}
-          <span className="text-sm md:text-base font-medium">{isPlaying ? "stop" : "play"}</span>
+          <span className="text-sm md:text-base font-medium">{isPlaying ? 'stop' : 'play'}</span>
         </button>
 
         {/* Save button */}
@@ -427,8 +440,8 @@ export default function ClaudePanel({
           onClick={handleManualSave}
           className="rounded-md flex items-center justify-center gap-1 h-7 md:h-8 px-2 md:px-2.5 transition-all text-xs"
           style={{
-            color: "var(--text-alt)",
-            border: "1px solid var(--border-right-panel)",
+            color: 'var(--text-alt)',
+            border: '1px solid var(--border-right-panel)',
             opacity: 0.7,
           }}
           title="Save Now"
@@ -454,8 +467,8 @@ export default function ClaudePanel({
           onClick={handleStartFresh}
           className="rounded-md flex items-center justify-center gap-1 h-7 md:h-8 px-2 md:px-2.5 transition-all text-xs"
           style={{
-            color: "var(--text-alt)",
-            border: "1px solid var(--border-right-panel)",
+            color: 'var(--text-alt)',
+            border: '1px solid var(--border-right-panel)',
             opacity: 0.7,
           }}
           title="New Song"
@@ -472,7 +485,7 @@ export default function ClaudePanel({
             <line x1="12" y1="5" x2="12" y2="19" />
             <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
-          <span>{isMobile ? "new" : "new song"}</span>
+          <span>{isMobile ? 'new' : 'new song'}</span>
         </button>
       </div>
 
@@ -481,8 +494,8 @@ export default function ClaudePanel({
         <div
           className="flex items-center gap-2 md:gap-3 rounded-lg px-3 md:px-4 py-2 md:py-3"
           style={{
-            background: "var(--bg)",
-            border: "1px solid var(--border-right-panel)",
+            background: 'var(--bg)',
+            border: '1px solid var(--border-right-panel)',
           }}
         >
           <input
@@ -490,10 +503,14 @@ export default function ClaudePanel({
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={isMobile ? "describe music..." : "describe music, press Enter to copy for Claude Code..."}
-            className={`flex-1 bg-transparent focus:outline-none break-words ${isMobile ? "text-sm" : ""}`}
+            placeholder={
+              isMobile
+                ? 'describe music...'
+                : 'describe music, press Enter to copy for Claude Code...'
+            }
+            className={`flex-1 bg-transparent focus:outline-none break-words ${isMobile ? 'text-sm' : ''}`}
             style={{
-              color: "var(--text-alt)",
+              color: 'var(--text-alt)',
             }}
           />
           <button
@@ -501,7 +518,7 @@ export default function ClaudePanel({
             disabled={!prompt.trim()}
             className="p-1.5 rounded transition-all"
             style={{
-              color: prompt.trim() ? "var(--accent)" : "var(--text-alt)",
+              color: prompt.trim() ? 'var(--accent)' : 'var(--text-alt)',
               opacity: prompt.trim() ? 1 : 0.3,
             }}
             title="Copy prompt for Claude Code"
@@ -522,7 +539,7 @@ export default function ClaudePanel({
         </div>
         <div
           className="text-xs text-center mt-2"
-          style={{ color: "var(--text-alt)", opacity: 0.5 }}
+          style={{ color: 'var(--text-alt)', opacity: 0.5 }}
         >
           Press Enter to copy prompt, then paste in Claude Code CLI
         </div>

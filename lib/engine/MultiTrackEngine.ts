@@ -1,7 +1,13 @@
-import { TrackId, ReturnId, QuantizeMode, TempoRatio, computeEffectiveMute } from './types';
-import { AudioGraph, getAudioGraph } from './AudioGraph';
-import { MasterClock, getMasterClock } from './MasterClock';
 import { useMultiTrackStore } from '../store/useMultiTrackStore';
+import { type AudioGraph, getAudioGraph } from './AudioGraph';
+import { getMasterClock, type MasterClock } from './MasterClock';
+import {
+  computeEffectiveMute,
+  type QuantizeMode,
+  type ReturnId,
+  type TempoRatio,
+  type TrackId,
+} from './types';
 
 // StrudelMirror instance type (we'll type this loosely since it's dynamically imported)
 type StrudelMirrorInstance = {
@@ -65,7 +71,10 @@ export class MultiTrackEngine {
   async registerTrack(
     trackId: TrackId,
     container: HTMLDivElement,
-    createMirror: (container: HTMLDivElement, destination: GainNode) => Promise<StrudelMirrorInstance>
+    createMirror: (
+      container: HTMLDivElement,
+      destination: GainNode
+    ) => Promise<StrudelMirrorInstance>
   ): Promise<void> {
     const destination = this.audioGraph.getTrackDestination(trackId);
     if (!destination) {
@@ -232,7 +241,7 @@ export class MultiTrackEngine {
 
     // Check if any tracks are still playing
     const state = useMultiTrackStore.getState();
-    const anyPlaying = Object.values(state.tracks).some(t => t.isPlaying);
+    const anyPlaying = Object.values(state.tracks).some((t) => t.isPlaying);
     if (!anyPlaying) {
       this.masterClock.stop();
       useMultiTrackStore.getState().setMasterRunning(false);
@@ -285,11 +294,7 @@ export class MultiTrackEngine {
   /**
    * Crossfade between two tracks
    */
-  async crossfade(
-    fromTrackId: TrackId,
-    toTrackId: TrackId,
-    durationBars: number
-  ): Promise<void> {
+  async crossfade(fromTrackId: TrackId, toTrackId: TrackId, durationBars: number): Promise<void> {
     const state = useMultiTrackStore.getState();
     const fromVolume = state.tracks[fromTrackId].volume;
     const toVolume = state.tracks[toTrackId].volume;
