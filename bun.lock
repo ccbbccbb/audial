@@ -17,6 +17,7 @@
         "@strudel/tonal": "^1.2.5",
         "@strudel/transpiler": "^1.2.5",
         "@strudel/webaudio": "^1.2.5",
+        "midi-writer-js": "^3.1.1",
         "next": "^14.2.35",
         "react": "^18.3.1",
         "react-dom": "^18.3.1",
@@ -368,6 +369,8 @@
     "merge2": ["merge2@1.4.1", "", {}, ""],
 
     "micromatch": ["micromatch@4.0.8", "", { "dependencies": { "braces": "^3.0.3", "picomatch": "^2.3.1" } }, ""],
+
+    "midi-writer-js": ["midi-writer-js@3.1.1", "", { "dependencies": { "@tonaljs/midi": "^4.9.0" } }, "sha512-ruRzUWtmcvD7xQcrKRk9fH+1BELv8x07QJxhpM4PS5n6+MOyPb39ifxTV/oI1hHPgKMSuhnhWw2MaGWUAvH9DA=="],
 
     "mz": ["mz@2.7.0", "", { "dependencies": { "any-promise": "^1.0.0", "object-assign": "^4.0.1", "thenify-all": "^1.0.0" } }, ""],
 
